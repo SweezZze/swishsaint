@@ -68,6 +68,7 @@ struct ForkTests {
             ("fork-meetings-finish-e", { ForkMeetingFinishETests.run(suite) }),
             ("fork-meetings-finish", { ForkMeetingFinishTests.run(suite) }),
             ("fork-immich", { ForkImmichTests.run(suite) }),
+            ("fork-trackpad-recording", { ForkTrackpadRecordingTests.run(suite) }),
             ("fork-meetings-castral", { ForkMeetingCastralTests.run(suite) }),
             ("fork-meetings-company-folders", { ForkMeetingCompanyFolderTests.run(suite) }),
             ("fork-meetings-secrets", { ForkMeetingSecretsTests.run(suite) }),

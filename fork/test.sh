@@ -45,6 +45,8 @@ FORK_SOURCES=(
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadGestureStrings.swift
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadGestureSupport.swift
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadModifierKeys.swift
+    Sources/Vorssaint/Fork/Gestures/ForkTrackpadRecordingStrings.swift
+    Sources/Vorssaint/Fork/Gestures/ForkTrackpadRecordingSupport.swift
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadTuning.swift
     Sources/Vorssaint/Fork/Meetings/Export/Castral/ForkCastralAudioPlan.swift
     Sources/Vorssaint/Fork/Meetings/Export/Castral/ForkCastralContract.swift

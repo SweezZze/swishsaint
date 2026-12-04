@@ -92,6 +92,11 @@ final class ForkTrackpadGestureService {
     private var scheduledDeadline: TimeInterval?
     private(set) var isRunning = false
 
+    /// Whether macOS has the listener on, for the diagnostic report.
+    var isTapEnabled: Bool {
+        tapStateLock.withLock { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
+    }
+
     // Shared with the pointer input thread.
     private let tapStateLock = NSLock()
     private var tap: CFMachPort?
@@ -171,6 +176,7 @@ final class ForkTrackpadGestureService {
 
     /// Decodes and hands over. Never touches Accessibility or the machine.
     private func observe(type: CGEventType, event: CGEvent) {
+        ForkTrackpadRecorder.shared.noteEvent(type: type, event: event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             // Events were lost: the gesture in progress has no reliable end
             // any more. Re-armed unless this session was switched away from.
@@ -239,24 +245,34 @@ final class ForkTrackpadGestureService {
             gestureOrigin = input.location
             let dockHit = Self.dockItem(at: input.location)
             dockItemFrame = dockHit.flatMap { Self.frame(of: $0.item) }
+            let recorder = ForkTrackpadRecorder.shared
             switch dockHit?.verdict {
             case .app(let app)?:
                 target = .dockApp(app.pid)
+                if recorder.isRecording { recorder.noteStart(.dockApp, bundleID: nil, roles: []) }
                 return .dockApp
             case .trash?:
                 target = .dockTrash
+                if recorder.isRecording { recorder.noteStart(.dockTrash, bundleID: nil, roles: []) }
                 return .dockTrash
             case .finder(let finder)?:
                 target = .dockFinder(finder.pid)
+                if recorder.isRecording { recorder.noteStart(.dockFinder, bundleID: nil, roles: []) }
                 return .dockFinder
             case .minimizedWindow(let title)?:
                 guard let item = dockHit?.item else { break }
                 target = .dockMinimizedWindow(item: item, window: Self.minimizedWindow(titled: title))
+                if recorder.isRecording { recorder.noteStart(.dockMinimizedWindow, bundleID: nil, roles: []) }
                 return .dockMinimizedWindow
             default:
                 break
             }
-            if let (window, frame) = Self.titlebarWindow(at: input.location, bandHeight: titlebarBandHeight) {
+            let probe = Self.titlebarWindow(at: input.location, bandHeight: titlebarBandHeight)
+            if recorder.isRecording {
+                recorder.noteStart(probe.hit == nil ? .nothing(probe.miss ?? .noWindowOwner) : .titlebar,
+                                   bundleID: probe.bundleID, roles: probe.roles)
+            }
+            if let (window, frame) = probe.hit {
                 target = .window(window, frame: frame)
                 return .titlebar
             }
@@ -314,6 +330,9 @@ final class ForkTrackpadGestureService {
             case .commit(let rawAction):
                 let action = ForkTrackpadModifierRemap.action(for: rawAction, modifierHeld: modifierHeld,
                                                               disabled: machine.configuration.disabledActions)
+                if ForkTrackpadRecorder.shared.isRecording {
+                    ForkTrackpadRecorder.shared.noteCommit("\(action)")
+                }
                 // An action no preview announced, a double tap's, still shows
                 // what it does, before the window it acts on moves or goes.
                 if previewEnabled, !hidesPreview, !ForkTrackpadGesturePreview.shared.isShown {
@@ -750,24 +769,43 @@ final class ForkTrackpadGestureService {
 
     /// The window whose title bar is at `point`, with its frame, or `nil`.
     /// Main thread only; see the type's documentation.
-    private static func titlebarWindow(at point: CGPoint, bandHeight: Double) -> (AXUIElement, CGRect)? {
+    /// The title bar under the pointer, or why there is none: the reason and
+    /// the roles walked are kept for the diagnostic report.
+    struct TitlebarProbe {
+        var hit: (AXUIElement, CGRect)?
+        var miss: ForkTrackpadTitlebarMiss?
+        var bundleID: String?
+        var roles: [String] = []
+    }
+
+    private static func titlebarWindow(at point: CGPoint, bandHeight: Double) -> TitlebarProbe {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         guard let pid = ForkTrackpadWindowStack.owner(at: point, in: onScreenWindows(), ownPID: ownPID),
               let app = NSRunningApplication(processIdentifier: pid),
-              !app.isTerminated,
-              app.activationPolicy == .regular,
-              !WindowLayoutIgnoredApps.shared.contains(bundleID: app.bundleIdentifier,
+              !app.isTerminated
+        else { return TitlebarProbe(miss: .noWindowOwner) }
+        var probe = TitlebarProbe(bundleID: app.bundleIdentifier)
+        guard app.activationPolicy == .regular else {
+            probe.miss = .notRegularApp
+            return probe
+        }
+        guard !WindowLayoutIgnoredApps.shared.contains(bundleID: app.bundleIdentifier,
                                                        executablePath: app.executableURL?.path)
-        else { return nil }
+        else {
+            probe.miss = .ignoredApp
+            return probe
+        }
 
         // Asked of that app alone, so a hung one costs a tenth of a second
         // and the timeout stays its own.
         let axApp = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(axApp, hitTestTimeout)
         var rawHit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(axApp, Float(point.x), Float(point.y), &rawHit) == .success,
-              let hit = rawHit
-        else { return nil }
+        let status = AXUIElementCopyElementAtPosition(axApp, Float(point.x), Float(point.y), &rawHit)
+        guard status == .success, let hit = rawHit else {
+            probe.miss = .hitTestFailed(status.rawValue)
+            return probe
+        }
         AXUIElementSetMessagingTimeout(hit, hitTestTimeout)
 
         var path: [ForkTrackpadAXNode] = []
@@ -775,20 +813,30 @@ final class ForkTrackpadGestureService {
         for _ in 0..<maxHitTestDepth {
             let node = ForkTrackpadAXNode(role: string(current, kAXRoleAttribute),
                                             subrole: string(current, kAXSubroleAttribute))
+            probe.roles.append(node.role ?? "?")
             if node.role == kAXWindowRole as String {
-                guard let frame = frame(of: current) else { return nil }
+                guard let frame = frame(of: current) else {
+                    probe.miss = .noFrame
+                    return probe
+                }
                 let verdict = ForkTrackpadTitlebar.evaluate(path: path, window: node,
                                                               windowFrame: frame, point: point,
                                                               bandHeight: bandHeight)
-                return verdict == .titlebar ? (current, frame) : nil
+                if verdict == .titlebar {
+                    probe.hit = (current, frame)
+                } else {
+                    probe.miss = .refused(verdict)
+                }
+                return probe
             }
             path.append(node)
-            guard let parent = element(current, kAXParentAttribute) else { return nil }
+            guard let parent = element(current, kAXParentAttribute) else { break }
             // A timeout belongs to one element reference, not to the app.
             AXUIElementSetMessagingTimeout(parent, hitTestTimeout)
             current = parent
         }
-        return nil
+        probe.miss = .noWindowInPath
+        return probe
     }
 
     /// Front to back. Reads the window server only, never an app.
