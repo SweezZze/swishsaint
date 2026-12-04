@@ -89,9 +89,6 @@ struct ForkTrackpadSettingsSections: View {
             duringSection
             advancedSection
         }
-        // Outside the dimmed group: worth running with the gestures off, to
-        // learn why they are.
-        ForkTrackpadRecordingSection()
         // Off, the page stays adjustable: gestures are chosen before turning
         // them on. It simply reads as set back.
         .opacity(gesturesEnabled ? 1 : 0.62)
@@ -100,6 +97,10 @@ struct ForkTrackpadSettingsSections: View {
         // fixing before gestures are even turned on in the first place.
         .onAppear { diagnostics.setObservingSurface(diagnosticsSurface, visible: true) }
         .onDisappear { diagnostics.setObservingSurface(diagnosticsSurface, visible: false) }
+
+        // Outside the dimmed group: worth running with the gestures off, to
+        // learn why they are.
+        ForkTrackpadRecordingSection()
     }
 
     // MARK: Groups
