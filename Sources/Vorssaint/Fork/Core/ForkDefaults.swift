@@ -183,6 +183,7 @@ enum ForkDefaultsKey {
     // machine state are declared in `Fork/Glance/Pure/ForkGlanceDefaults.swift`.
     // File Transcription (`fork.transcribe.*`): in
     // `Fork/Transcribe/Pure/ForkTranscribeDefaults.swift`.
+    // Curtain (`fork.menuCurtain.*`): in `Fork/MenuCurtain/Pure/ForkMenuCurtainSupport.swift`.
 }
 
 enum ForkDefaults {
@@ -251,6 +252,7 @@ enum ForkDefaults {
     ].merging(ForkMacBackupDefaults.registered) { fork, _ in fork }
         .merging(ForkGlanceDefaults.registered) { fork, _ in fork }
         .merging(ForkTranscribeDefaults.registered) { fork, _ in fork }
+        .merging(ForkMenuCurtainDefaults.registered) { fork, _ in fork }
 
     /// Where each setting lived in the test builds made before the fork
     /// ("Vorssaint (Developer)"): a backup exported from one of them still

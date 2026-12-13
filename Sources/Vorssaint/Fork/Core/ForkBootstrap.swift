@@ -35,6 +35,7 @@ enum ForkBootstrap {
         // gestures follow both themselves.
         DispatchQueue.main.async {
             ForkGestures.sync()
+            ForkMenuCurtain.start()
             ForkDictationService.startFollowingPermissions()
             ForkMeetingService.startFollowingPermissions()
             accessibilityObserver = Permissions.shared.$accessibility
