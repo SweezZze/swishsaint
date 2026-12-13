@@ -102,6 +102,17 @@ final class ForkMenuCurtain: NSObject {
                 guard let self, self.item != nil, self.generation == current else { return }
                 self.setHidden(true, byPerson: false)
             }
+        } else if !atLaunch && ForkMenuCurtainAppList.access() != .full {
+            // Just switched on without the list: ask now, not at the first click.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self, self.item != nil, ForkMenuCurtainAppList.access() != .full else { return }
+                if !self.askAccess() {
+                    self.explain(self.text.needsWrite)
+                } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
+                    UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
+                    self.explain(self.text.firstHint)
+                }
+            }
         } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
                 guard let self, self.item != nil else { return }
@@ -262,10 +273,9 @@ final class ForkMenuCurtain: NSObject {
             fail(explaining ? text.needsAccessibility : nil)
             return
         }
-        // A click on the icon without access asks for it right away.
-        guard ForkMenuCurtainAppList.hasAccess
-                || (explaining && ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt))
-        else {
+        // A click on the icon without the list asks for it right away. The
+        // write itself is tried below: a list that reads may still refuse it.
+        guard ForkMenuCurtainAppList.read() != nil || (explaining && askAccess()) else {
             fail(explaining ? text.needsAccess : nil)
             return
         }
@@ -297,12 +307,20 @@ final class ForkMenuCurtain: NSObject {
                 self.fail(explaining ? self.text.firstHint : nil)
                 return
             }
-            guard let changed = ForkMenuCurtainAppList.setAllowed(false, for: wanted) else {
-                self.fail(explaining ? self.text.needsAccess : nil)
+            // Refused although the list reads: ask for the file, then try once more.
+            guard let changed = ForkMenuCurtainAppList.setAllowed(false, for: wanted)
+                    ?? (explaining && self.askAccess() ? ForkMenuCurtainAppList.setAllowed(false, for: wanted) : nil)
+            else {
+                self.fail(explaining ? self.text.needsWrite : nil)
                 return
             }
             self.switchedOff.formUnion(changed)
         }
+    }
+
+    /// The open panel for Control Center's app list. True once changes go through.
+    private func askAccess() -> Bool {
+        ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt)
     }
 
     /// Switches back on every app Curtain switched off.

@@ -11,9 +11,17 @@ struct ForkMenuCurtainSettingsView: View {
     @AppStorage(ForkDefaultsKey.menuCurtainRehideSeconds) private var rehideSeconds = ForkMenuCurtainRehide.fallback
     @AppStorage(ForkDefaultsKey.menuCurtainHideAtLaunch) private var hideAtLaunch = true
     @AppStorage(ForkDefaultsKey.menuCurtainEmptyClick) private var emptyClick = false
-    @State private var hasAccess = ForkMenuCurtainAppList.hasAccess
+    @State private var access = ForkMenuCurtainAccess.none
 
     private var text: ForkMenuCurtainStrings { ForkMenuCurtainStrings.strings(l10n.language) }
+
+    private var accessText: String {
+        switch access {
+        case .full: return text.accessFull
+        case .readOnly: return text.accessReadOnly
+        case .none: return text.accessNone
+        }
+    }
 
     var body: some View {
         Group {
@@ -25,26 +33,32 @@ struct ForkMenuCurtainSettingsView: View {
             }
 
             Section(text.accessTitle) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(text.accessBody)
+                Text(text.accessBody)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Label(accessText, systemImage: access == .full ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(access == .full ? .green : .orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Both stay available whatever the state: macOS can change its mind.
+                HStack {
+                    Button(text.checkAccess) { access = ForkMenuCurtainAppList.access() }
+                    Button(text.requestAgain) {
+                        ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt)
+                        access = ForkMenuCurtainAppList.access()
+                    }
+                    if access != .full {
+                        Button(text.fullDiskButton) { ForkMenuCurtainAppList.openFullDiskAccess() }
+                    }
+                }
+                if access != .full {
+                    Text(text.fullDiskHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    if hasAccess {
-                        Label(text.accessGranted, systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                            .fixedSize()
-                    } else {
-                        Button(text.accessButton) {
-                            hasAccess = ForkMenuCurtainAppList.requestAccess(message: text.panelMessage,
-                                                                             prompt: text.panelPrompt)
-                        }
-                        .fixedSize()
-                    }
                 }
             }
-            .onAppear { hasAccess = ForkMenuCurtainAppList.hasAccess }
+            .onAppear { access = ForkMenuCurtainAppList.access() }
 
             Section(text.howToTitle) {
                 Text(text.howToBody)

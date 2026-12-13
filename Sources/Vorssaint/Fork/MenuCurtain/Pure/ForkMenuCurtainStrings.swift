@@ -36,10 +36,16 @@ struct ForkMenuCurtainStrings {
     let needsAccess: String
     let accessTitle: String
     let accessBody: String
-    let accessButton: String
-    let accessGranted: String
     let panelMessage: String
     let panelPrompt: String
+    let needsWrite: String
+    let accessFull: String
+    let accessReadOnly: String
+    let accessNone: String
+    let checkAccess: String
+    let requestAgain: String
+    let fullDiskButton: String
+    let fullDiskHint: String
 
     static func strings(_ language: AppLanguage) -> ForkMenuCurtainStrings {
         switch language {
@@ -101,10 +107,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Curtain needs access to the menu bar app list to hide icons. Give it in the Curtain settings.",
         accessTitle: "Access to the menu bar app list",
         accessBody: "Curtain hides an app’s icons with its switch in System Settings › Menu Bar. macOS opens that list only once you pick its file.",
-        accessButton: "Give Access…",
-        accessGranted: "Access given",
         panelMessage: "Select “group.com.apple.controlcenter.plist”, then click Give Access. Curtain only changes the menu bar switches of the apps you hide.",
-        panelPrompt: "Give Access")
+        panelPrompt: "Give Access",
+        needsWrite: "macOS lets Curtain read the menu bar app list but not change it, so nothing can hide yet. In the Curtain settings, ask for access again, or turn on this app in Full Disk Access.",
+        accessFull: "Full access: Curtain can hide icons.",
+        accessReadOnly: "Read only: macOS does not let Curtain change the list yet.",
+        accessNone: "No access: Curtain cannot read the list.",
+        checkAccess: "Check Access",
+        requestAgain: "Ask for Access Again…",
+        fullDiskButton: "Open Full Disk Access…",
+        fullDiskHint: "If access stays incomplete after picking the file, turn on this app in System Settings › Privacy & Security › Full Disk Access, then quit and reopen it.")
 
     static let ptBR = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -136,10 +148,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "A Cortina precisa de acesso à lista de apps da barra de menus para ocultar ícones. Dê o acesso nos ajustes da Cortina.",
         accessTitle: "Acesso à lista de apps da barra de menus",
         accessBody: "A Cortina oculta os ícones de um app com o botão dele em Ajustes do Sistema › Barra de Menus. O macOS só abre essa lista depois que você escolhe o arquivo dela.",
-        accessButton: "Dar acesso…",
-        accessGranted: "Acesso concedido",
         panelMessage: "Selecione “group.com.apple.controlcenter.plist” e clique em Dar acesso. A Cortina só muda os botões de barra de menus dos apps que você oculta.",
-        panelPrompt: "Dar acesso")
+        panelPrompt: "Dar acesso",
+        needsWrite: "O macOS deixa a Cortina ler a lista de apps da barra de menus, mas não alterá-la, então nada pode ser ocultado ainda. Nos ajustes da Cortina, peça acesso de novo ou ative este app em Acesso Total ao Disco.",
+        accessFull: "Acesso completo: a Cortina pode ocultar ícones.",
+        accessReadOnly: "Somente leitura: o macOS ainda não deixa a Cortina alterar a lista.",
+        accessNone: "Sem acesso: a Cortina não consegue ler a lista.",
+        checkAccess: "Verificar acesso",
+        requestAgain: "Pedir acesso de novo…",
+        fullDiskButton: "Abrir Acesso Total ao Disco…",
+        fullDiskHint: "Se o acesso continuar incompleto depois de escolher o arquivo, ative este app em Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco, depois encerre e abra o app de novo.")
 
     static let tr = ForkMenuCurtainStrings(
         title: "Perde",
@@ -171,10 +189,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Perde, simgeleri gizlemek için menü çubuğu uygulama listesine erişmeye ihtiyaç duyar. Perde ayarlarından erişim ver.",
         accessTitle: "Menü çubuğu uygulama listesine erişim",
         accessBody: "Perde, bir uygulamanın simgelerini Sistem Ayarları › Menü Çubuğu’ndaki anahtarıyla gizler. macOS bu listeyi ancak dosyasını seçtiğinde açar.",
-        accessButton: "Erişim Ver…",
-        accessGranted: "Erişim verildi",
         panelMessage: "“group.com.apple.controlcenter.plist” dosyasını seç, sonra Erişim Ver’e tıkla. Perde yalnızca gizlediğin uygulamaların menü çubuğu anahtarlarını değiştirir.",
-        panelPrompt: "Erişim Ver")
+        panelPrompt: "Erişim Ver",
+        needsWrite: "macOS, Perde’nin menü çubuğu uygulama listesini okumasına izin veriyor ama değiştirmesine izin vermiyor; bu yüzden henüz hiçbir şey gizlenemez. Perde ayarlarından erişimi yeniden iste veya bu uygulamayı Tam Disk Erişimi’nde aç.",
+        accessFull: "Tam erişim: Perde simgeleri gizleyebilir.",
+        accessReadOnly: "Salt okunur: macOS, Perde’nin listeyi değiştirmesine henüz izin vermiyor.",
+        accessNone: "Erişim yok: Perde listeyi okuyamıyor.",
+        checkAccess: "Erişimi Denetle",
+        requestAgain: "Erişimi Yeniden İste…",
+        fullDiskButton: "Tam Disk Erişimi’ni Aç…",
+        fullDiskHint: "Dosyayı seçtikten sonra erişim eksik kalırsa bu uygulamayı Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi’nde aç, sonra uygulamadan çıkıp yeniden aç.")
 
     static let ru = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -206,10 +230,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Шторке нужен доступ к списку приложений строки меню, чтобы скрывать значки. Дайте его в настройках Шторки.",
         accessTitle: "Доступ к списку приложений строки меню",
         accessBody: "Шторка скрывает значки приложения его переключателем в Системных настройках › Строка меню. macOS открывает этот список, только когда вы выберете его файл.",
-        accessButton: "Дать доступ…",
-        accessGranted: "Доступ дан",
         panelMessage: "Выберите «group.com.apple.controlcenter.plist» и нажмите «Дать доступ». Шторка меняет только переключатели строки меню у скрываемых приложений.",
-        panelPrompt: "Дать доступ")
+        panelPrompt: "Дать доступ",
+        needsWrite: "macOS разрешает Шторке читать список приложений строки меню, но не менять его, поэтому пока ничего не скрыть. В настройках Шторки запросите доступ снова или включите это приложение в разделе «Доступ к диску».",
+        accessFull: "Полный доступ: Шторка может скрывать значки.",
+        accessReadOnly: "Только чтение: macOS пока не даёт Шторке менять список.",
+        accessNone: "Нет доступа: Шторка не может прочитать список.",
+        checkAccess: "Проверить доступ",
+        requestAgain: "Запросить доступ снова…",
+        fullDiskButton: "Открыть «Доступ к диску»…",
+        fullDiskHint: "Если после выбора файла доступ остался неполным, включите это приложение в Системных настройках › Конфиденциальность и безопасность › Доступ к диску, затем закройте и снова откройте его.")
 
     static let es = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -241,10 +271,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Cortina necesita acceso a la lista de apps de la barra de menús para ocultar iconos. Dáselo en los ajustes de Cortina.",
         accessTitle: "Acceso a la lista de apps de la barra de menús",
         accessBody: "Cortina oculta los iconos de una app con su interruptor de Ajustes del Sistema › Barra de menús. macOS solo abre esa lista cuando eliges su archivo.",
-        accessButton: "Dar acceso…",
-        accessGranted: "Acceso concedido",
         panelMessage: "Selecciona «group.com.apple.controlcenter.plist» y haz clic en Dar acceso. Cortina solo cambia los interruptores de barra de menús de las apps que ocultas.",
-        panelPrompt: "Dar acceso")
+        panelPrompt: "Dar acceso",
+        needsWrite: "macOS deja que Cortina lea la lista de apps de la barra de menús pero no que la cambie, así que aún no se puede ocultar nada. En los ajustes de Cortina, vuelve a pedir acceso o activa esta app en Acceso total al disco.",
+        accessFull: "Acceso completo: Cortina puede ocultar iconos.",
+        accessReadOnly: "Solo lectura: macOS aún no deja que Cortina cambie la lista.",
+        accessNone: "Sin acceso: Cortina no puede leer la lista.",
+        checkAccess: "Comprobar acceso",
+        requestAgain: "Volver a pedir acceso…",
+        fullDiskButton: "Abrir Acceso total al disco…",
+        fullDiskHint: "Si el acceso sigue incompleto después de elegir el archivo, activa esta app en Ajustes del Sistema › Privacidad y seguridad › Acceso total al disco, y luego ciérrala y vuelve a abrirla.")
 
     static let sk = ForkMenuCurtainStrings(
         title: "Opona",
@@ -276,10 +312,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Opona potrebuje prístup k zoznamu appiek lišty menu, aby mohla skrývať ikony. Daj jej ho v nastaveniach Opony.",
         accessTitle: "Prístup k zoznamu appiek lišty menu",
         accessBody: "Opona skrýva ikony appky jej prepínačom v Systémových nastaveniach › Lišta menu. macOS tento zoznam otvorí, až keď vyberieš jeho súbor.",
-        accessButton: "Dať prístup…",
-        accessGranted: "Prístup daný",
         panelMessage: "Vyber „group.com.apple.controlcenter.plist“ a klikni na Dať prístup. Opona mení len prepínače lišty menu pri appkách, ktoré skrývaš.",
-        panelPrompt: "Dať prístup")
+        panelPrompt: "Dať prístup",
+        needsWrite: "macOS dovolí Opone čítať zoznam appiek lišty menu, ale nie ho meniť, takže zatiaľ nič nejde skryť. V nastaveniach Opony znova požiadaj o prístup alebo zapni túto appku v Úplnom prístupe k disku.",
+        accessFull: "Úplný prístup: Opona môže skrývať ikony.",
+        accessReadOnly: "Len na čítanie: macOS zatiaľ Opone nedovolí meniť zoznam.",
+        accessNone: "Bez prístupu: Opona nevie prečítať zoznam.",
+        checkAccess: "Overiť prístup",
+        requestAgain: "Znova požiadať o prístup…",
+        fullDiskButton: "Otvoriť Úplný prístup k disku…",
+        fullDiskHint: "Ak prístup po výbere súboru zostane neúplný, zapni túto appku v Systémových nastaveniach › Súkromie a bezpečnosť › Úplný prístup k disku, potom ju ukonči a znova otvor.")
 
     static let de = ForkMenuCurtainStrings(
         title: "Vorhang",
@@ -311,10 +353,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Der Vorhang braucht Zugriff auf die App-Liste der Menüleiste, um Symbole auszublenden. Gib ihn in den Vorhang-Einstellungen.",
         accessTitle: "Zugriff auf die App-Liste der Menüleiste",
         accessBody: "Der Vorhang blendet die Symbole einer App mit ihrem Schalter in Systemeinstellungen › Menüleiste aus. macOS öffnet diese Liste erst, wenn du ihre Datei auswählst.",
-        accessButton: "Zugriff geben …",
-        accessGranted: "Zugriff gegeben",
         panelMessage: "Wähle „group.com.apple.controlcenter.plist“ und klick auf „Zugriff geben“. Der Vorhang ändert nur die Menüleisten-Schalter der Apps, die du ausblendest.",
-        panelPrompt: "Zugriff geben")
+        panelPrompt: "Zugriff geben",
+        needsWrite: "macOS lässt den Vorhang die App-Liste der Menüleiste lesen, aber nicht ändern, daher kann noch nichts ausgeblendet werden. Fordere in den Vorhang-Einstellungen erneut Zugriff an oder aktiviere diese App unter Festplattenvollzugriff.",
+        accessFull: "Voller Zugriff: Der Vorhang kann Symbole ausblenden.",
+        accessReadOnly: "Nur Lesen: macOS lässt den Vorhang die Liste noch nicht ändern.",
+        accessNone: "Kein Zugriff: Der Vorhang kann die Liste nicht lesen.",
+        checkAccess: "Zugriff prüfen",
+        requestAgain: "Zugriff erneut anfordern …",
+        fullDiskButton: "Festplattenvollzugriff öffnen …",
+        fullDiskHint: "Bleibt der Zugriff nach der Dateiauswahl unvollständig, aktiviere diese App unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, beende sie und öffne sie erneut.")
 
     static let fr = ForkMenuCurtainStrings(
         title: "Rideau",
@@ -346,10 +394,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Le Rideau a besoin d’accéder à la liste des apps de la barre des menus pour cacher des icônes. Donne-lui l’accès dans les réglages du Rideau.",
         accessTitle: "Accès à la liste des apps de la barre des menus",
         accessBody: "Le Rideau cache les icônes d’une app avec son interrupteur de Réglages Système › Barre des menus. macOS n’ouvre cette liste qu’une fois que tu as choisi son fichier.",
-        accessButton: "Donner l’accès…",
-        accessGranted: "Accès donné",
         panelMessage: "Sélectionne «\u{00A0}group.com.apple.controlcenter.plist\u{00A0}», puis clique sur Donner l’accès. Le Rideau ne change que les interrupteurs de barre des menus des apps que tu caches.",
-        panelPrompt: "Donner l’accès")
+        panelPrompt: "Donner l’accès",
+        needsWrite: "macOS laisse le Rideau lire la liste des apps de la barre des menus mais pas la modifier, donc rien ne peut se cacher pour l’instant. Dans les réglages du Rideau, redemande l’accès, ou active cette app dans Accès complet au disque.",
+        accessFull: "Accès complet\u{00A0}: le Rideau peut cacher les icônes.",
+        accessReadOnly: "Lecture seule\u{00A0}: macOS ne laisse pas encore le Rideau modifier la liste.",
+        accessNone: "Pas d’accès\u{00A0}: le Rideau ne peut pas lire la liste.",
+        checkAccess: "Vérifier l’accès",
+        requestAgain: "Redemander l’accès…",
+        fullDiskButton: "Ouvrir Accès complet au disque…",
+        fullDiskHint: "Si l’accès reste incomplet après le choix du fichier, active cette app dans Réglages Système › Confidentialité et sécurité › Accès complet au disque, puis quitte-la et rouvre-la.")
 
     static let it = ForkMenuCurtainStrings(
         title: "Tendina",
@@ -381,10 +435,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Tendina ha bisogno di accedere all’elenco delle app della barra dei menu per nascondere le icone. Daglielo nelle impostazioni di Tendina.",
         accessTitle: "Accesso all’elenco delle app della barra dei menu",
         accessBody: "Tendina nasconde le icone di un’app con il suo interruttore in Impostazioni di Sistema › Barra dei menu. macOS apre questo elenco solo dopo che hai scelto il suo file.",
-        accessButton: "Dai accesso…",
-        accessGranted: "Accesso dato",
         panelMessage: "Seleziona «group.com.apple.controlcenter.plist», poi fai clic su Dai accesso. Tendina cambia solo gli interruttori della barra dei menu delle app che nascondi.",
-        panelPrompt: "Dai accesso")
+        panelPrompt: "Dai accesso",
+        needsWrite: "macOS lascia che Tendina legga l’elenco delle app della barra dei menu ma non che lo modifichi, quindi per ora non si può nascondere nulla. Nelle impostazioni di Tendina richiedi di nuovo l’accesso, oppure attiva questa app in Accesso completo al disco.",
+        accessFull: "Accesso completo: Tendina può nascondere le icone.",
+        accessReadOnly: "Sola lettura: macOS non permette ancora a Tendina di modificare l’elenco.",
+        accessNone: "Nessun accesso: Tendina non può leggere l’elenco.",
+        checkAccess: "Verifica accesso",
+        requestAgain: "Richiedi di nuovo l’accesso…",
+        fullDiskButton: "Apri Accesso completo al disco…",
+        fullDiskHint: "Se l’accesso resta incompleto dopo aver scelto il file, attiva questa app in Impostazioni di Sistema › Privacy e sicurezza › Accesso completo al disco, poi chiudila e riaprila.")
 
     static let ja = ForkMenuCurtainStrings(
         title: "カーテン",
@@ -416,10 +476,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "アイコンを隠すには、カーテンがメニューバーのアプリリストにアクセスする必要があります。カーテンの設定で許可してください。",
         accessTitle: "メニューバーのアプリリストへのアクセス",
         accessBody: "カーテンは「システム設定」›「メニューバー」のスイッチでアプリのアイコンを隠します。macOSは、そのファイルを選んだ後にだけこのリストを開きます。",
-        accessButton: "アクセスを許可…",
-        accessGranted: "アクセス許可済み",
         panelMessage: "「group.com.apple.controlcenter.plist」を選んで「アクセスを許可」をクリックしてください。カーテンが変更するのは、隠すアプリのメニューバーのスイッチだけです。",
-        panelPrompt: "アクセスを許可")
+        panelPrompt: "アクセスを許可",
+        needsWrite: "macOSはカーテンにメニューバーのアプリリストの読み取りを許可していますが、変更は許可していないため、まだ何も隠せません。カーテンの設定でもう一度アクセスを求めるか、「フルディスクアクセス」でこのアプリをオンにしてください。",
+        accessFull: "フルアクセス：カーテンはアイコンを隠せます。",
+        accessReadOnly: "読み取りのみ：macOSはまだカーテンにリストの変更を許可していません。",
+        accessNone: "アクセスなし：カーテンはリストを読み取れません。",
+        checkAccess: "アクセスを確認",
+        requestAgain: "もう一度アクセスを求める…",
+        fullDiskButton: "フルディスクアクセスを開く…",
+        fullDiskHint: "ファイルを選んでもアクセスが不完全なままの場合は、「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」でこのアプリをオンにし、終了してから開き直してください。")
 
     static let ko = ForkMenuCurtainStrings(
         title: "커튼",
@@ -451,10 +517,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "아이콘을 숨기려면 커튼이 메뉴 막대 앱 목록에 접근해야 합니다. 커튼 설정에서 접근을 허용하세요.",
         accessTitle: "메뉴 막대 앱 목록 접근",
         accessBody: "커튼은 시스템 설정 › 메뉴 막대의 스위치로 앱의 아이콘을 숨깁니다. macOS는 파일을 선택한 뒤에만 이 목록을 엽니다.",
-        accessButton: "접근 허용…",
-        accessGranted: "접근 허용됨",
         panelMessage: "‘group.com.apple.controlcenter.plist’를 선택한 다음 접근 허용을 클릭하세요. 커튼은 숨기는 앱의 메뉴 막대 스위치만 바꿉니다.",
-        panelPrompt: "접근 허용")
+        panelPrompt: "접근 허용",
+        needsWrite: "macOS가 커튼에 메뉴 막대 앱 목록 읽기는 허용하지만 변경은 허용하지 않아 아직 아무것도 숨길 수 없습니다. 커튼 설정에서 접근을 다시 요청하거나 전체 디스크 접근 권한에서 이 앱을 켜세요.",
+        accessFull: "전체 접근: 커튼이 아이콘을 숨길 수 있습니다.",
+        accessReadOnly: "읽기 전용: macOS가 아직 커튼의 목록 변경을 허용하지 않습니다.",
+        accessNone: "접근 없음: 커튼이 목록을 읽을 수 없습니다.",
+        checkAccess: "접근 확인",
+        requestAgain: "접근 다시 요청…",
+        fullDiskButton: "전체 디스크 접근 권한 열기…",
+        fullDiskHint: "파일을 선택한 뒤에도 접근이 불완전하면 시스템 설정 › 개인정보 보호 및 보안 › 전체 디스크 접근 권한에서 이 앱을 켠 다음, 앱을 종료하고 다시 여세요.")
 
     static let uk = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -486,10 +558,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "Шторці потрібен доступ до списку програм смуги меню, щоб ховати значки. Надайте його в налаштуваннях Шторки.",
         accessTitle: "Доступ до списку програм смуги меню",
         accessBody: "Шторка ховає значки програми її перемикачем у Системних параметрах › Смуга меню. macOS відкриває цей список, лише коли ви виберете його файл.",
-        accessButton: "Надати доступ…",
-        accessGranted: "Доступ надано",
         panelMessage: "Виберіть «group.com.apple.controlcenter.plist» і натисніть «Надати доступ». Шторка змінює лише перемикачі смуги меню програм, які ви ховаєте.",
-        panelPrompt: "Надати доступ")
+        panelPrompt: "Надати доступ",
+        needsWrite: "macOS дозволяє Шторці читати список програм смуги меню, але не змінювати його, тому поки нічого не сховати. У налаштуваннях Шторки знову запросіть доступ або ввімкніть цю програму в розділі «Повний доступ до диска».",
+        accessFull: "Повний доступ: Шторка може ховати значки.",
+        accessReadOnly: "Лише читання: macOS поки не дозволяє Шторці змінювати список.",
+        accessNone: "Немає доступу: Шторка не може прочитати список.",
+        checkAccess: "Перевірити доступ",
+        requestAgain: "Запросити доступ знову…",
+        fullDiskButton: "Відкрити «Повний доступ до диска»…",
+        fullDiskHint: "Якщо після вибору файлу доступ лишився неповним, увімкніть цю програму в Системних параметрах › Приватність і безпека › Повний доступ до диска, а потім закрийте й знову відкрийте її.")
 
     static let zhHans = ForkMenuCurtainStrings(
         title: "幕帘",
@@ -521,10 +599,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "幕帘需要访问菜单栏的 App 列表才能隐藏图标。请在幕帘设置中授予访问权限。",
         accessTitle: "访问菜单栏 App 列表",
         accessBody: "幕帘通过“系统设置”›“菜单栏”中 App 的开关来隐藏它的图标。只有在你选择该文件后，macOS 才会打开这个列表。",
-        accessButton: "授予访问权限…",
-        accessGranted: "已授予访问权限",
         panelMessage: "选择“group.com.apple.controlcenter.plist”，然后点按“授予访问权限”。幕帘只会更改你隐藏的 App 的菜单栏开关。",
-        panelPrompt: "授予访问权限")
+        panelPrompt: "授予访问权限",
+        needsWrite: "macOS 允许幕帘读取菜单栏 App 列表，但不允许更改，因此暂时无法隐藏任何图标。请在幕帘设置中重新请求访问权限，或在“完全磁盘访问权限”中打开此 App。",
+        accessFull: "完全访问：幕帘可以隐藏图标。",
+        accessReadOnly: "只读：macOS 暂不允许幕帘更改列表。",
+        accessNone: "无访问权限：幕帘无法读取列表。",
+        checkAccess: "检查访问权限",
+        requestAgain: "重新请求访问权限…",
+        fullDiskButton: "打开“完全磁盘访问权限”…",
+        fullDiskHint: "如果选择文件后访问仍不完整，请在“系统设置”›“隐私与安全性”›“完全磁盘访问权限”中打开此 App，然后退出并重新打开它。")
 
     static let zhTW = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -556,10 +640,16 @@ extension ForkMenuCurtainStrings {
         needsAccess: "簾幕需要取用選單列的 App 列表才能隱藏圖像。請在簾幕設定中授予取用權限。",
         accessTitle: "取用選單列 App 列表",
         accessBody: "簾幕透過「系統設定」›「選單列」中 App 的開關來隱藏它的圖像。只有在你選擇該檔案後，macOS 才會打開這個列表。",
-        accessButton: "授予取用權限⋯",
-        accessGranted: "已授予取用權限",
         panelMessage: "選擇「group.com.apple.controlcenter.plist」，然後按一下「授予取用權限」。簾幕只會更改你隱藏的 App 的選單列開關。",
-        panelPrompt: "授予取用權限")
+        panelPrompt: "授予取用權限",
+        needsWrite: "macOS 允許簾幕讀取選單列 App 列表，但不允許更改，因此暫時無法隱藏任何圖像。請在簾幕設定中重新要求取用權限，或在「完整磁碟取用權」中開啟此 App。",
+        accessFull: "完整取用：簾幕可以隱藏圖像。",
+        accessReadOnly: "唯讀：macOS 暫不允許簾幕更改列表。",
+        accessNone: "無取用權限：簾幕無法讀取列表。",
+        checkAccess: "檢查取用權限",
+        requestAgain: "重新要求取用權限⋯",
+        fullDiskButton: "打開「完整磁碟取用權」⋯",
+        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。")
 
     static let zhHK = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -591,8 +681,14 @@ extension ForkMenuCurtainStrings {
         needsAccess: "簾幕需要取用選單列的 App 列表才可隱藏圖像。請在簾幕設定中授予取用權限。",
         accessTitle: "取用選單列 App 列表",
         accessBody: "簾幕透過「系統設定」›「選單列」中 App 的開關來隱藏它的圖像。只有在你選擇該檔案後，macOS 才會打開這個列表。",
-        accessButton: "授予取用權限⋯",
-        accessGranted: "已授予取用權限",
         panelMessage: "選擇「group.com.apple.controlcenter.plist」，然後按一下「授予取用權限」。簾幕只會更改你隱藏的 App 的選單列開關。",
-        panelPrompt: "授予取用權限")
+        panelPrompt: "授予取用權限",
+        needsWrite: "macOS 允許簾幕讀取選單列 App 列表，但不允許更改，因此暫時無法隱藏任何圖像。請在簾幕設定中重新要求取用權限，或在「完整磁碟取用權」中開啟此 App。",
+        accessFull: "完整取用：簾幕可以隱藏圖像。",
+        accessReadOnly: "唯讀：macOS 暫不允許簾幕更改列表。",
+        accessNone: "無取用權限：簾幕無法讀取列表。",
+        checkAccess: "檢查取用權限",
+        requestAgain: "重新要求取用權限⋯",
+        fullDiskButton: "打開「完整磁碟取用權」⋯",
+        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。")
 }
