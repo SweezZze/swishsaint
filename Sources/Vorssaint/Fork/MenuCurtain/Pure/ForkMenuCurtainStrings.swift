@@ -1,0 +1,598 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Sweeze
+
+import Foundation
+
+/// Curtain's words: its icon, its menu, its notes and its settings page.
+/// Same contract as the other fork strings: memberwise init in declaration
+/// order, one static per language. `rehideSeconds` takes the seconds (`%d`).
+struct ForkMenuCurtainStrings {
+    let title: String
+    let summary: String
+    let tooltip: String
+    let firstHint: String
+    let needsAccessibility: String
+    let menuShow: String
+    let menuHide: String
+    let menuSettings: String
+    let unavailable: String
+    let howToTitle: String
+    let howToBody: String
+    let iconTitle: String
+    let iconChevron: String
+    let iconDot: String
+    let iconEllipsis: String
+    let iconEye: String
+    let iconDoubleChevron: String
+    let behaviorTitle: String
+    let rehideTitle: String
+    let rehideNever: String
+    let rehideSeconds: String
+    let rehideMinute: String
+    let hideAtLaunch: String
+    let emptyClick: String
+    let emptyClickDetail: String
+    let limits: String
+    let needsAccess: String
+    let accessTitle: String
+    let accessBody: String
+    let accessButton: String
+    let accessGranted: String
+    let panelMessage: String
+    let panelPrompt: String
+
+    static func strings(_ language: AppLanguage) -> ForkMenuCurtainStrings {
+        switch language {
+        case .enUS: return .enUS
+        case .ptBR: return .ptBR
+        case .tr: return .tr
+        case .ru: return .ru
+        case .es: return .es
+        case .sk: return .sk
+        case .de: return .de
+        case .fr: return .fr
+        case .it: return .it
+        case .ja: return .ja
+        case .ko: return .ko
+        case .uk: return .uk
+        case .zhHans: return .zhHans
+        case .zhTW: return .zhTW
+        case .zhHK: return .zhHK
+        }
+    }
+
+    func rehide(_ seconds: Int) -> String {
+        switch seconds {
+        case ..<1: return rehideNever
+        case 60: return rehideMinute
+        default: return String(format: rehideSeconds, seconds)
+        }
+    }
+}
+
+extension ForkMenuCurtainStrings {
+    static let enUS = ForkMenuCurtainStrings(
+        title: "Curtain",
+        summary: "Hides the menu bar icons you choose: place them left of Curtain’s icon, then click it to hide or show them.",
+        tooltip: "Curtain: show or hide icons",
+        firstHint: "Hold ⌘ and drag the icons to hide to the left of this one. Then click it to hide or show them.",
+        needsAccessibility: "Curtain needs Accessibility to see where your icons are. Turn it on in the Curtain settings.",
+        menuShow: "Show Icons",
+        menuHide: "Hide Icons",
+        menuSettings: "Curtain Settings…",
+        unavailable: "Curtain needs macOS 26 or later.",
+        howToTitle: "How it works",
+        howToBody: "Hold ⌘ and drag the icons to hide to the left of Curtain’s icon in the menu bar. A click on it hides or shows them; a right click opens its menu.",
+        iconTitle: "Icon",
+        iconChevron: "Chevron",
+        iconDot: "Dot",
+        iconEllipsis: "Three dots",
+        iconEye: "Eye",
+        iconDoubleChevron: "Double chevron",
+        behaviorTitle: "Behavior",
+        rehideTitle: "Hide again automatically",
+        rehideNever: "Never",
+        rehideSeconds: "After %d s",
+        rehideMinute: "After 1 min",
+        hideAtLaunch: "Hide icons when the app starts",
+        emptyClick: "Click an empty spot of the menu bar to show or hide",
+        emptyClickDetail: "A click between the app menus and the icons does the same as a click on Curtain’s icon.",
+        limits: "Icons are hidden app by app, with the same switch as System Settings › Menu Bar: an app with several icons hides them all. The clock, Wi-Fi, battery and Control Center always stay visible. Quitting the app shows every icon again.",
+        needsAccess: "Curtain needs access to the menu bar app list to hide icons. Give it in the Curtain settings.",
+        accessTitle: "Access to the menu bar app list",
+        accessBody: "Curtain hides an app’s icons with its switch in System Settings › Menu Bar. macOS opens that list only once you pick its file.",
+        accessButton: "Give Access…",
+        accessGranted: "Access given",
+        panelMessage: "Select “group.com.apple.controlcenter.plist”, then click Give Access. Curtain only changes the menu bar switches of the apps you hide.",
+        panelPrompt: "Give Access")
+
+    static let ptBR = ForkMenuCurtainStrings(
+        title: "Cortina",
+        summary: "Oculta os ícones da barra de menus que você escolher: coloque-os à esquerda do ícone da Cortina e clique nele para ocultá-los ou mostrá-los.",
+        tooltip: "Cortina: mostrar ou ocultar ícones",
+        firstHint: "Segure ⌘ e arraste os ícones a ocultar para a esquerda deste. Depois clique nele para ocultá-los ou mostrá-los.",
+        needsAccessibility: "A Cortina precisa de Acessibilidade para ver onde estão seus ícones. Ative-a nos ajustes da Cortina.",
+        menuShow: "Mostrar ícones",
+        menuHide: "Ocultar ícones",
+        menuSettings: "Ajustes da Cortina…",
+        unavailable: "A Cortina requer o macOS 26 ou posterior.",
+        howToTitle: "Como funciona",
+        howToBody: "Segure ⌘ e arraste os ícones a ocultar para a esquerda do ícone da Cortina na barra de menus. Um clique oculta ou mostra os ícones; um clique direito abre o menu dela.",
+        iconTitle: "Ícone",
+        iconChevron: "Divisa",
+        iconDot: "Ponto",
+        iconEllipsis: "Três pontos",
+        iconEye: "Olho",
+        iconDoubleChevron: "Divisa dupla",
+        behaviorTitle: "Comportamento",
+        rehideTitle: "Ocultar de novo automaticamente",
+        rehideNever: "Nunca",
+        rehideSeconds: "Após %d s",
+        rehideMinute: "Após 1 min",
+        hideAtLaunch: "Ocultar os ícones ao abrir o app",
+        emptyClick: "Clicar num espaço vazio da barra de menus para mostrar ou ocultar",
+        emptyClickDetail: "Um clique entre os menus do app e os ícones faz o mesmo que um clique no ícone da Cortina.",
+        limits: "Os ícones são ocultados app por app, com o mesmo botão de Ajustes do Sistema › Barra de Menus: um app com vários ícones oculta todos. O relógio, o Wi-Fi, a bateria e a Central de Controle ficam sempre visíveis. Sair do app mostra todos os ícones de novo.",
+        needsAccess: "A Cortina precisa de acesso à lista de apps da barra de menus para ocultar ícones. Dê o acesso nos ajustes da Cortina.",
+        accessTitle: "Acesso à lista de apps da barra de menus",
+        accessBody: "A Cortina oculta os ícones de um app com o botão dele em Ajustes do Sistema › Barra de Menus. O macOS só abre essa lista depois que você escolhe o arquivo dela.",
+        accessButton: "Dar acesso…",
+        accessGranted: "Acesso concedido",
+        panelMessage: "Selecione “group.com.apple.controlcenter.plist” e clique em Dar acesso. A Cortina só muda os botões de barra de menus dos apps que você oculta.",
+        panelPrompt: "Dar acesso")
+
+    static let tr = ForkMenuCurtainStrings(
+        title: "Perde",
+        summary: "Seçtiğin menü çubuğu simgelerini gizler: onları Perde simgesinin soluna yerleştir, sonra gizlemek veya göstermek için simgeye tıkla.",
+        tooltip: "Perde: simgeleri göster veya gizle",
+        firstHint: "⌘ tuşunu basılı tut ve gizlenecek simgeleri bunun soluna sürükle. Sonra gizlemek veya göstermek için buna tıkla.",
+        needsAccessibility: "Perde, simgelerinin nerede olduğunu görmek için Erişilebilirlik iznine ihtiyaç duyar. Perde ayarlarından aç.",
+        menuShow: "Simgeleri Göster",
+        menuHide: "Simgeleri Gizle",
+        menuSettings: "Perde Ayarları…",
+        unavailable: "Perde, macOS 26 veya daha yenisini gerektirir.",
+        howToTitle: "Nasıl çalışır",
+        howToBody: "⌘ tuşunu basılı tut ve gizlenecek simgeleri menü çubuğunda Perde simgesinin soluna sürükle. Simgeye tıklamak onları gizler veya gösterir; sağ tıklamak menüsünü açar.",
+        iconTitle: "Simge",
+        iconChevron: "Ok",
+        iconDot: "Nokta",
+        iconEllipsis: "Üç nokta",
+        iconEye: "Göz",
+        iconDoubleChevron: "Çift ok",
+        behaviorTitle: "Davranış",
+        rehideTitle: "Otomatik olarak yeniden gizle",
+        rehideNever: "Asla",
+        rehideSeconds: "%d sn sonra",
+        rehideMinute: "1 dk sonra",
+        hideAtLaunch: "Uygulama açılınca simgeleri gizle",
+        emptyClick: "Göstermek veya gizlemek için menü çubuğunun boş bir yerine tıkla",
+        emptyClickDetail: "Uygulama menüleri ile simgeler arasına bir tıklama, Perde simgesine tıklamakla aynıdır.",
+        limits: "Simgeler, Sistem Ayarları › Menü Çubuğu’ndaki aynı anahtarla uygulama uygulama gizlenir: birden çok simgesi olan bir uygulama hepsini gizler. Saat, Wi-Fi, pil ve Denetim Merkezi her zaman görünür kalır. Uygulamadan çıkmak tüm simgeleri yeniden gösterir.",
+        needsAccess: "Perde, simgeleri gizlemek için menü çubuğu uygulama listesine erişmeye ihtiyaç duyar. Perde ayarlarından erişim ver.",
+        accessTitle: "Menü çubuğu uygulama listesine erişim",
+        accessBody: "Perde, bir uygulamanın simgelerini Sistem Ayarları › Menü Çubuğu’ndaki anahtarıyla gizler. macOS bu listeyi ancak dosyasını seçtiğinde açar.",
+        accessButton: "Erişim Ver…",
+        accessGranted: "Erişim verildi",
+        panelMessage: "“group.com.apple.controlcenter.plist” dosyasını seç, sonra Erişim Ver’e tıkla. Perde yalnızca gizlediğin uygulamaların menü çubuğu anahtarlarını değiştirir.",
+        panelPrompt: "Erişim Ver")
+
+    static let ru = ForkMenuCurtainStrings(
+        title: "Шторка",
+        summary: "Скрывает выбранные значки строки меню: поместите их левее значка Шторки и нажмите на него, чтобы скрыть или показать их.",
+        tooltip: "Шторка: показать или скрыть значки",
+        firstHint: "Удерживая ⌘, перетащите значки, которые нужно скрыть, левее этого. Затем нажмите на него, чтобы скрыть или показать их.",
+        needsAccessibility: "Шторке нужен Универсальный доступ, чтобы видеть, где ваши значки. Включите его в настройках Шторки.",
+        menuShow: "Показать значки",
+        menuHide: "Скрыть значки",
+        menuSettings: "Настройки Шторки…",
+        unavailable: "Для Шторки нужна macOS 26 или новее.",
+        howToTitle: "Как это работает",
+        howToBody: "Удерживая ⌘, перетащите значки, которые нужно скрыть, левее значка Шторки в строке меню. Нажатие скрывает или показывает их, правый клик открывает её меню.",
+        iconTitle: "Значок",
+        iconChevron: "Шеврон",
+        iconDot: "Точка",
+        iconEllipsis: "Три точки",
+        iconEye: "Глаз",
+        iconDoubleChevron: "Двойной шеврон",
+        behaviorTitle: "Поведение",
+        rehideTitle: "Снова скрывать автоматически",
+        rehideNever: "Никогда",
+        rehideSeconds: "Через %d с",
+        rehideMinute: "Через 1 мин",
+        hideAtLaunch: "Скрывать значки при запуске приложения",
+        emptyClick: "Нажатие на пустое место строки меню показывает или скрывает",
+        emptyClickDetail: "Нажатие между меню приложения и значками работает как нажатие на значок Шторки.",
+        limits: "Значки скрываются по приложениям тем же переключателем, что в Системных настройках › Строка меню: если у приложения несколько значков, скрываются все. Часы, Wi-Fi, аккумулятор и Пункт управления всегда видны. При выходе из приложения все значки возвращаются.",
+        needsAccess: "Шторке нужен доступ к списку приложений строки меню, чтобы скрывать значки. Дайте его в настройках Шторки.",
+        accessTitle: "Доступ к списку приложений строки меню",
+        accessBody: "Шторка скрывает значки приложения его переключателем в Системных настройках › Строка меню. macOS открывает этот список, только когда вы выберете его файл.",
+        accessButton: "Дать доступ…",
+        accessGranted: "Доступ дан",
+        panelMessage: "Выберите «group.com.apple.controlcenter.plist» и нажмите «Дать доступ». Шторка меняет только переключатели строки меню у скрываемых приложений.",
+        panelPrompt: "Дать доступ")
+
+    static let es = ForkMenuCurtainStrings(
+        title: "Cortina",
+        summary: "Oculta los iconos de la barra de menús que elijas: colócalos a la izquierda del icono de Cortina y haz clic en él para ocultarlos o mostrarlos.",
+        tooltip: "Cortina: mostrar u ocultar iconos",
+        firstHint: "Mantén ⌘ pulsado y arrastra los iconos que quieras ocultar a la izquierda de este. Luego haz clic en él para ocultarlos o mostrarlos.",
+        needsAccessibility: "Cortina necesita Accesibilidad para ver dónde están tus iconos. Actívala en los ajustes de Cortina.",
+        menuShow: "Mostrar iconos",
+        menuHide: "Ocultar iconos",
+        menuSettings: "Ajustes de Cortina…",
+        unavailable: "Cortina necesita macOS 26 o posterior.",
+        howToTitle: "Cómo funciona",
+        howToBody: "Mantén ⌘ pulsado y arrastra los iconos que quieras ocultar a la izquierda del icono de Cortina en la barra de menús. Un clic los oculta o los muestra; un clic derecho abre su menú.",
+        iconTitle: "Icono",
+        iconChevron: "Chevrón",
+        iconDot: "Punto",
+        iconEllipsis: "Tres puntos",
+        iconEye: "Ojo",
+        iconDoubleChevron: "Doble chevrón",
+        behaviorTitle: "Comportamiento",
+        rehideTitle: "Volver a ocultar automáticamente",
+        rehideNever: "Nunca",
+        rehideSeconds: "Tras %d s",
+        rehideMinute: "Tras 1 min",
+        hideAtLaunch: "Ocultar los iconos al abrir la app",
+        emptyClick: "Hacer clic en una zona vacía de la barra de menús para mostrar u ocultar",
+        emptyClickDetail: "Un clic entre los menús de la app y los iconos equivale a un clic en el icono de Cortina.",
+        limits: "Los iconos se ocultan app por app, con el mismo interruptor que Ajustes del Sistema › Barra de menús: una app con varios iconos los oculta todos. El reloj, el Wi-Fi, la batería y el Centro de control siempre quedan visibles. Al salir de la app vuelven todos los iconos.",
+        needsAccess: "Cortina necesita acceso a la lista de apps de la barra de menús para ocultar iconos. Dáselo en los ajustes de Cortina.",
+        accessTitle: "Acceso a la lista de apps de la barra de menús",
+        accessBody: "Cortina oculta los iconos de una app con su interruptor de Ajustes del Sistema › Barra de menús. macOS solo abre esa lista cuando eliges su archivo.",
+        accessButton: "Dar acceso…",
+        accessGranted: "Acceso concedido",
+        panelMessage: "Selecciona «group.com.apple.controlcenter.plist» y haz clic en Dar acceso. Cortina solo cambia los interruptores de barra de menús de las apps que ocultas.",
+        panelPrompt: "Dar acceso")
+
+    static let sk = ForkMenuCurtainStrings(
+        title: "Opona",
+        summary: "Skryje vybrané ikony na lište menu: umiestni ich naľavo od ikony Opony a kliknutím na ňu ich skry alebo zobraz.",
+        tooltip: "Opona: zobraziť alebo skryť ikony",
+        firstHint: "Podrž ⌘ a presuň ikony, ktoré chceš skryť, naľavo od tejto. Potom na ňu klikni, aby si ich skryl alebo zobrazil.",
+        needsAccessibility: "Opona potrebuje Prístupnosť, aby videla, kde sú tvoje ikony. Zapni ju v nastaveniach Opony.",
+        menuShow: "Zobraziť ikony",
+        menuHide: "Skryť ikony",
+        menuSettings: "Nastavenia Opony…",
+        unavailable: "Opona vyžaduje macOS 26 alebo novší.",
+        howToTitle: "Ako to funguje",
+        howToBody: "Podrž ⌘ a presuň ikony, ktoré chceš skryť, naľavo od ikony Opony na lište menu. Kliknutie ich skryje alebo zobrazí, kliknutie pravým tlačidlom otvorí jej menu.",
+        iconTitle: "Ikona",
+        iconChevron: "Šípka",
+        iconDot: "Bodka",
+        iconEllipsis: "Tri bodky",
+        iconEye: "Oko",
+        iconDoubleChevron: "Dvojitá šípka",
+        behaviorTitle: "Správanie",
+        rehideTitle: "Znova automaticky skryť",
+        rehideNever: "Nikdy",
+        rehideSeconds: "Po %d s",
+        rehideMinute: "Po 1 min",
+        hideAtLaunch: "Skryť ikony pri spustení appky",
+        emptyClick: "Kliknutím na prázdne miesto lišty menu zobraziť alebo skryť",
+        emptyClickDetail: "Kliknutie medzi menu appky a ikonami funguje ako kliknutie na ikonu Opony.",
+        limits: "Ikony sa skrývajú po appkách tým istým prepínačom ako v Systémových nastaveniach › Lišta menu: appka s viacerými ikonami skryje všetky. Hodiny, Wi-Fi, batéria a Ovládacie centrum zostávajú vždy viditeľné. Ukončenie appky znova zobrazí všetky ikony.",
+        needsAccess: "Opona potrebuje prístup k zoznamu appiek lišty menu, aby mohla skrývať ikony. Daj jej ho v nastaveniach Opony.",
+        accessTitle: "Prístup k zoznamu appiek lišty menu",
+        accessBody: "Opona skrýva ikony appky jej prepínačom v Systémových nastaveniach › Lišta menu. macOS tento zoznam otvorí, až keď vyberieš jeho súbor.",
+        accessButton: "Dať prístup…",
+        accessGranted: "Prístup daný",
+        panelMessage: "Vyber „group.com.apple.controlcenter.plist“ a klikni na Dať prístup. Opona mení len prepínače lišty menu pri appkách, ktoré skrývaš.",
+        panelPrompt: "Dať prístup")
+
+    static let de = ForkMenuCurtainStrings(
+        title: "Vorhang",
+        summary: "Blendet die Menüleistensymbole deiner Wahl aus: Zieh sie links neben das Vorhang-Symbol und klick darauf, um sie aus- oder einzublenden.",
+        tooltip: "Vorhang: Symbole ein- oder ausblenden",
+        firstHint: "Halte ⌘ gedrückt und zieh die auszublendenden Symbole links neben dieses. Ein Klick darauf blendet sie dann aus oder ein.",
+        needsAccessibility: "Der Vorhang braucht die Bedienungshilfen, um zu sehen, wo deine Symbole sind. Schalte sie in den Vorhang-Einstellungen ein.",
+        menuShow: "Symbole einblenden",
+        menuHide: "Symbole ausblenden",
+        menuSettings: "Vorhang-Einstellungen …",
+        unavailable: "Der Vorhang braucht macOS 26 oder neuer.",
+        howToTitle: "So funktioniert’s",
+        howToBody: "Halte ⌘ gedrückt und zieh die auszublendenden Symbole in der Menüleiste links neben das Vorhang-Symbol. Ein Klick darauf blendet sie aus oder ein, ein Rechtsklick öffnet sein Menü.",
+        iconTitle: "Symbol",
+        iconChevron: "Winkel",
+        iconDot: "Punkt",
+        iconEllipsis: "Drei Punkte",
+        iconEye: "Auge",
+        iconDoubleChevron: "Doppelwinkel",
+        behaviorTitle: "Verhalten",
+        rehideTitle: "Automatisch wieder ausblenden",
+        rehideNever: "Nie",
+        rehideSeconds: "Nach %d s",
+        rehideMinute: "Nach 1 min",
+        hideAtLaunch: "Symbole beim Start der App ausblenden",
+        emptyClick: "Klick auf eine leere Stelle der Menüleiste blendet ein oder aus",
+        emptyClickDetail: "Ein Klick zwischen den App-Menüs und den Symbolen wirkt wie ein Klick auf das Vorhang-Symbol.",
+        limits: "Symbole werden pro App ausgeblendet, mit demselben Schalter wie in Systemeinstellungen › Menüleiste: Eine App mit mehreren Symbolen blendet alle aus. Uhr, WLAN, Batterie und Kontrollzentrum bleiben immer sichtbar. Beim Beenden der App erscheinen alle Symbole wieder.",
+        needsAccess: "Der Vorhang braucht Zugriff auf die App-Liste der Menüleiste, um Symbole auszublenden. Gib ihn in den Vorhang-Einstellungen.",
+        accessTitle: "Zugriff auf die App-Liste der Menüleiste",
+        accessBody: "Der Vorhang blendet die Symbole einer App mit ihrem Schalter in Systemeinstellungen › Menüleiste aus. macOS öffnet diese Liste erst, wenn du ihre Datei auswählst.",
+        accessButton: "Zugriff geben …",
+        accessGranted: "Zugriff gegeben",
+        panelMessage: "Wähle „group.com.apple.controlcenter.plist“ und klick auf „Zugriff geben“. Der Vorhang ändert nur die Menüleisten-Schalter der Apps, die du ausblendest.",
+        panelPrompt: "Zugriff geben")
+
+    static let fr = ForkMenuCurtainStrings(
+        title: "Rideau",
+        summary: "Cache les icônes de la barre des menus que tu choisis\u{00A0}: place-les à gauche de l’icône du Rideau, puis clique dessus pour les cacher ou les montrer.",
+        tooltip: "Rideau\u{00A0}: montrer ou cacher les icônes",
+        firstHint: "Garde ⌘ enfoncé et glisse les icônes à cacher à gauche de celle-ci. Clique ensuite dessus pour les cacher ou les montrer.",
+        needsAccessibility: "Le Rideau a besoin de l’Accessibilité pour voir où sont tes icônes. Active-la dans les réglages du Rideau.",
+        menuShow: "Montrer les icônes",
+        menuHide: "Cacher les icônes",
+        menuSettings: "Réglages du Rideau…",
+        unavailable: "Le Rideau demande macOS 26 ou plus récent.",
+        howToTitle: "Comment ça marche",
+        howToBody: "Garde ⌘ enfoncé et glisse les icônes à cacher à gauche de l’icône du Rideau, dans la barre des menus. Un clic dessus les cache ou les montre, un clic droit ouvre son menu.",
+        iconTitle: "Icône",
+        iconChevron: "Chevron",
+        iconDot: "Point",
+        iconEllipsis: "Trois points",
+        iconEye: "Œil",
+        iconDoubleChevron: "Double chevron",
+        behaviorTitle: "Comportement",
+        rehideTitle: "Recacher tout seul",
+        rehideNever: "Jamais",
+        rehideSeconds: "Après %d\u{00A0}s",
+        rehideMinute: "Après 1\u{00A0}min",
+        hideAtLaunch: "Cacher les icônes au démarrage de l’app",
+        emptyClick: "Cliquer sur un endroit vide de la barre des menus pour montrer ou cacher",
+        emptyClickDetail: "Un clic entre les menus de l’app et les icônes fait comme un clic sur l’icône du Rideau.",
+        limits: "Les icônes sont cachées app par app, avec le même interrupteur que Réglages Système › Barre des menus\u{00A0}: une app qui en a plusieurs les cache toutes. L’heure, le Wi-Fi, la batterie et le Centre de contrôle restent toujours visibles. Quitter l’app remontre toutes les icônes.",
+        needsAccess: "Le Rideau a besoin d’accéder à la liste des apps de la barre des menus pour cacher des icônes. Donne-lui l’accès dans les réglages du Rideau.",
+        accessTitle: "Accès à la liste des apps de la barre des menus",
+        accessBody: "Le Rideau cache les icônes d’une app avec son interrupteur de Réglages Système › Barre des menus. macOS n’ouvre cette liste qu’une fois que tu as choisi son fichier.",
+        accessButton: "Donner l’accès…",
+        accessGranted: "Accès donné",
+        panelMessage: "Sélectionne «\u{00A0}group.com.apple.controlcenter.plist\u{00A0}», puis clique sur Donner l’accès. Le Rideau ne change que les interrupteurs de barre des menus des apps que tu caches.",
+        panelPrompt: "Donner l’accès")
+
+    static let it = ForkMenuCurtainStrings(
+        title: "Tendina",
+        summary: "Nasconde le icone della barra dei menu che scegli: mettile a sinistra dell’icona di Tendina, poi fai clic su di essa per nasconderle o mostrarle.",
+        tooltip: "Tendina: mostra o nascondi le icone",
+        firstHint: "Tieni premuto ⌘ e trascina le icone da nascondere a sinistra di questa. Poi fai clic su di essa per nasconderle o mostrarle.",
+        needsAccessibility: "Tendina ha bisogno dell’Accessibilità per vedere dove sono le tue icone. Attivala nelle impostazioni di Tendina.",
+        menuShow: "Mostra le icone",
+        menuHide: "Nascondi le icone",
+        menuSettings: "Impostazioni di Tendina…",
+        unavailable: "Tendina richiede macOS 26 o successivo.",
+        howToTitle: "Come funziona",
+        howToBody: "Tieni premuto ⌘ e trascina le icone da nascondere a sinistra dell’icona di Tendina nella barra dei menu. Un clic le nasconde o le mostra, un clic destro apre il suo menu.",
+        iconTitle: "Icona",
+        iconChevron: "Freccia",
+        iconDot: "Punto",
+        iconEllipsis: "Tre puntini",
+        iconEye: "Occhio",
+        iconDoubleChevron: "Doppia freccia",
+        behaviorTitle: "Comportamento",
+        rehideTitle: "Nascondi di nuovo automaticamente",
+        rehideNever: "Mai",
+        rehideSeconds: "Dopo %d s",
+        rehideMinute: "Dopo 1 min",
+        hideAtLaunch: "Nascondi le icone all’avvio dell’app",
+        emptyClick: "Fai clic su uno spazio vuoto della barra dei menu per mostrare o nascondere",
+        emptyClickDetail: "Un clic tra i menu dell’app e le icone fa come un clic sull’icona di Tendina.",
+        limits: "Le icone vengono nascoste app per app, con lo stesso interruttore di Impostazioni di Sistema › Barra dei menu: un’app con più icone le nasconde tutte. Orologio, Wi-Fi, batteria e Centro di Controllo restano sempre visibili. Uscire dall’app mostra di nuovo tutte le icone.",
+        needsAccess: "Tendina ha bisogno di accedere all’elenco delle app della barra dei menu per nascondere le icone. Daglielo nelle impostazioni di Tendina.",
+        accessTitle: "Accesso all’elenco delle app della barra dei menu",
+        accessBody: "Tendina nasconde le icone di un’app con il suo interruttore in Impostazioni di Sistema › Barra dei menu. macOS apre questo elenco solo dopo che hai scelto il suo file.",
+        accessButton: "Dai accesso…",
+        accessGranted: "Accesso dato",
+        panelMessage: "Seleziona «group.com.apple.controlcenter.plist», poi fai clic su Dai accesso. Tendina cambia solo gli interruttori della barra dei menu delle app che nascondi.",
+        panelPrompt: "Dai accesso")
+
+    static let ja = ForkMenuCurtainStrings(
+        title: "カーテン",
+        summary: "選んだメニューバーのアイコンを隠します。カーテンのアイコンの左に置き、クリックすると隠したり表示したりできます。",
+        tooltip: "カーテン：アイコンを表示または非表示",
+        firstHint: "⌘を押しながら、隠したいアイコンをこのアイコンの左へドラッグします。あとはこれをクリックすると隠したり表示したりできます。",
+        needsAccessibility: "アイコンの位置を知るため、カーテンにはアクセシビリティが必要です。カーテンの設定でオンにしてください。",
+        menuShow: "アイコンを表示",
+        menuHide: "アイコンを隠す",
+        menuSettings: "カーテンの設定…",
+        unavailable: "カーテンにはmacOS 26以降が必要です。",
+        howToTitle: "使い方",
+        howToBody: "⌘を押しながら、隠したいアイコンをメニューバーのカーテンのアイコンの左へドラッグします。クリックで隠す・表示を切り替え、右クリックでメニューを開きます。",
+        iconTitle: "アイコン",
+        iconChevron: "山形",
+        iconDot: "点",
+        iconEllipsis: "3つの点",
+        iconEye: "目",
+        iconDoubleChevron: "二重山形",
+        behaviorTitle: "動作",
+        rehideTitle: "自動的にまた隠す",
+        rehideNever: "しない",
+        rehideSeconds: "%d秒後",
+        rehideMinute: "1分後",
+        hideAtLaunch: "アプリの起動時にアイコンを隠す",
+        emptyClick: "メニューバーの空いた場所をクリックして表示または非表示",
+        emptyClickDetail: "アプリのメニューとアイコンの間をクリックすると、カーテンのアイコンをクリックしたのと同じになります。",
+        limits: "アイコンは「システム設定」›「メニューバー」と同じスイッチでアプリ単位で隠れます。複数のアイコンを持つアプリはすべて隠れます。時計、Wi-Fi、バッテリー、コントロールセンターは常に表示されます。アプリを終了するとすべてのアイコンが戻ります。",
+        needsAccess: "アイコンを隠すには、カーテンがメニューバーのアプリリストにアクセスする必要があります。カーテンの設定で許可してください。",
+        accessTitle: "メニューバーのアプリリストへのアクセス",
+        accessBody: "カーテンは「システム設定」›「メニューバー」のスイッチでアプリのアイコンを隠します。macOSは、そのファイルを選んだ後にだけこのリストを開きます。",
+        accessButton: "アクセスを許可…",
+        accessGranted: "アクセス許可済み",
+        panelMessage: "「group.com.apple.controlcenter.plist」を選んで「アクセスを許可」をクリックしてください。カーテンが変更するのは、隠すアプリのメニューバーのスイッチだけです。",
+        panelPrompt: "アクセスを許可")
+
+    static let ko = ForkMenuCurtainStrings(
+        title: "커튼",
+        summary: "선택한 메뉴 막대 아이콘을 숨깁니다. 커튼 아이콘의 왼쪽에 놓은 다음 클릭하면 숨기거나 보일 수 있습니다.",
+        tooltip: "커튼: 아이콘 보기 또는 숨기기",
+        firstHint: "⌘를 누른 채 숨길 아이콘을 이 아이콘의 왼쪽으로 드래그하세요. 그런 다음 이것을 클릭하면 숨기거나 보일 수 있습니다.",
+        needsAccessibility: "커튼이 아이콘의 위치를 보려면 손쉬운 사용 권한이 필요합니다. 커튼 설정에서 켜세요.",
+        menuShow: "아이콘 보기",
+        menuHide: "아이콘 숨기기",
+        menuSettings: "커튼 설정…",
+        unavailable: "커튼을 사용하려면 macOS 26 이상이 필요합니다.",
+        howToTitle: "사용 방법",
+        howToBody: "⌘를 누른 채 숨길 아이콘을 메뉴 막대에서 커튼 아이콘의 왼쪽으로 드래그하세요. 클릭하면 숨기거나 보이고, 오른쪽 클릭하면 메뉴가 열립니다.",
+        iconTitle: "아이콘",
+        iconChevron: "꺾쇠",
+        iconDot: "점",
+        iconEllipsis: "점 세 개",
+        iconEye: "눈",
+        iconDoubleChevron: "이중 꺾쇠",
+        behaviorTitle: "동작",
+        rehideTitle: "자동으로 다시 숨기기",
+        rehideNever: "안 함",
+        rehideSeconds: "%d초 후",
+        rehideMinute: "1분 후",
+        hideAtLaunch: "앱을 시작할 때 아이콘 숨기기",
+        emptyClick: "메뉴 막대의 빈 곳을 클릭해 보기 또는 숨기기",
+        emptyClickDetail: "앱 메뉴와 아이콘 사이를 클릭하면 커튼 아이콘을 클릭한 것과 같습니다.",
+        limits: "아이콘은 시스템 설정 › 메뉴 막대와 같은 스위치로 앱 단위로 숨겨집니다. 아이콘이 여러 개인 앱은 모두 숨겨집니다. 시계, Wi-Fi, 배터리, 제어 센터는 항상 보입니다. 앱을 종료하면 모든 아이콘이 다시 나타납니다.",
+        needsAccess: "아이콘을 숨기려면 커튼이 메뉴 막대 앱 목록에 접근해야 합니다. 커튼 설정에서 접근을 허용하세요.",
+        accessTitle: "메뉴 막대 앱 목록 접근",
+        accessBody: "커튼은 시스템 설정 › 메뉴 막대의 스위치로 앱의 아이콘을 숨깁니다. macOS는 파일을 선택한 뒤에만 이 목록을 엽니다.",
+        accessButton: "접근 허용…",
+        accessGranted: "접근 허용됨",
+        panelMessage: "‘group.com.apple.controlcenter.plist’를 선택한 다음 접근 허용을 클릭하세요. 커튼은 숨기는 앱의 메뉴 막대 스위치만 바꿉니다.",
+        panelPrompt: "접근 허용")
+
+    static let uk = ForkMenuCurtainStrings(
+        title: "Шторка",
+        summary: "Ховає вибрані значки смуги меню: розмістіть їх ліворуч від значка Шторки й натисніть на нього, щоб сховати чи показати їх.",
+        tooltip: "Шторка: показати чи сховати значки",
+        firstHint: "Утримуючи ⌘, перетягніть значки, які треба сховати, ліворуч від цього. Потім натисніть на нього, щоб сховати чи показати їх.",
+        needsAccessibility: "Шторці потрібен Універсальний доступ, щоб бачити, де ваші значки. Увімкніть його в налаштуваннях Шторки.",
+        menuShow: "Показати значки",
+        menuHide: "Сховати значки",
+        menuSettings: "Налаштування Шторки…",
+        unavailable: "Для Шторки потрібна macOS 26 або новіша.",
+        howToTitle: "Як це працює",
+        howToBody: "Утримуючи ⌘, перетягніть значки, які треба сховати, ліворуч від значка Шторки на смузі меню. Натискання ховає або показує їх, правий клік відкриває її меню.",
+        iconTitle: "Значок",
+        iconChevron: "Шеврон",
+        iconDot: "Крапка",
+        iconEllipsis: "Три крапки",
+        iconEye: "Око",
+        iconDoubleChevron: "Подвійний шеврон",
+        behaviorTitle: "Поведінка",
+        rehideTitle: "Знову ховати автоматично",
+        rehideNever: "Ніколи",
+        rehideSeconds: "Через %d с",
+        rehideMinute: "Через 1 хв",
+        hideAtLaunch: "Ховати значки під час запуску програми",
+        emptyClick: "Натискання на порожнє місце смуги меню показує або ховає",
+        emptyClickDetail: "Натискання між меню програми та значками діє як натискання на значок Шторки.",
+        limits: "Значки ховаються за програмами тим самим перемикачем, що в Системних параметрах › Смуга меню: якщо програма має кілька значків, ховаються всі. Годинник, Wi-Fi, акумулятор і Центр керування завжди видимі. Після виходу з програми всі значки повертаються.",
+        needsAccess: "Шторці потрібен доступ до списку програм смуги меню, щоб ховати значки. Надайте його в налаштуваннях Шторки.",
+        accessTitle: "Доступ до списку програм смуги меню",
+        accessBody: "Шторка ховає значки програми її перемикачем у Системних параметрах › Смуга меню. macOS відкриває цей список, лише коли ви виберете його файл.",
+        accessButton: "Надати доступ…",
+        accessGranted: "Доступ надано",
+        panelMessage: "Виберіть «group.com.apple.controlcenter.plist» і натисніть «Надати доступ». Шторка змінює лише перемикачі смуги меню програм, які ви ховаєте.",
+        panelPrompt: "Надати доступ")
+
+    static let zhHans = ForkMenuCurtainStrings(
+        title: "幕帘",
+        summary: "隐藏你选择的菜单栏图标：把它们放在幕帘图标的左边，然后点按幕帘图标即可隐藏或显示。",
+        tooltip: "幕帘：显示或隐藏图标",
+        firstHint: "按住 ⌘ 将要隐藏的图标拖到这个图标的左边。之后点按它即可隐藏或显示。",
+        needsAccessibility: "幕帘需要辅助功能权限才能看到图标的位置。请在幕帘设置中打开。",
+        menuShow: "显示图标",
+        menuHide: "隐藏图标",
+        menuSettings: "幕帘设置…",
+        unavailable: "幕帘需要 macOS 26 或更高版本。",
+        howToTitle: "使用方法",
+        howToBody: "按住 ⌘ 将要隐藏的图标拖到菜单栏中幕帘图标的左边。点按可隐藏或显示，右键点按可打开它的菜单。",
+        iconTitle: "图标",
+        iconChevron: "箭头",
+        iconDot: "圆点",
+        iconEllipsis: "三个点",
+        iconEye: "眼睛",
+        iconDoubleChevron: "双箭头",
+        behaviorTitle: "行为",
+        rehideTitle: "自动重新隐藏",
+        rehideNever: "从不",
+        rehideSeconds: "%d 秒后",
+        rehideMinute: "1 分钟后",
+        hideAtLaunch: "App 启动时隐藏图标",
+        emptyClick: "点按菜单栏的空白处以显示或隐藏",
+        emptyClickDetail: "在 App 菜单和图标之间点按，与点按幕帘图标效果相同。",
+        limits: "图标按 App 隐藏，使用的就是“系统设置”›“菜单栏”中的开关：有多个图标的 App 会全部隐藏。时钟、Wi-Fi、电池和控制中心始终可见。退出 App 时所有图标都会重新显示。",
+        needsAccess: "幕帘需要访问菜单栏的 App 列表才能隐藏图标。请在幕帘设置中授予访问权限。",
+        accessTitle: "访问菜单栏 App 列表",
+        accessBody: "幕帘通过“系统设置”›“菜单栏”中 App 的开关来隐藏它的图标。只有在你选择该文件后，macOS 才会打开这个列表。",
+        accessButton: "授予访问权限…",
+        accessGranted: "已授予访问权限",
+        panelMessage: "选择“group.com.apple.controlcenter.plist”，然后点按“授予访问权限”。幕帘只会更改你隐藏的 App 的菜单栏开关。",
+        panelPrompt: "授予访问权限")
+
+    static let zhTW = ForkMenuCurtainStrings(
+        title: "簾幕",
+        summary: "隱藏你選擇的選單列圖像：把它們放在簾幕圖像的左邊，然後按一下簾幕圖像即可隱藏或顯示。",
+        tooltip: "簾幕：顯示或隱藏圖像",
+        firstHint: "按住 ⌘ 將要隱藏的圖像拖到這個圖像的左邊。之後按一下它即可隱藏或顯示。",
+        needsAccessibility: "簾幕需要輔助使用權限才能看到圖像的位置。請在簾幕設定中開啟。",
+        menuShow: "顯示圖像",
+        menuHide: "隱藏圖像",
+        menuSettings: "簾幕設定⋯",
+        unavailable: "簾幕需要 macOS 26 或以上版本。",
+        howToTitle: "使用方式",
+        howToBody: "按住 ⌘ 將要隱藏的圖像拖到選單列中簾幕圖像的左邊。按一下可隱藏或顯示，按右鍵可打開它的選單。",
+        iconTitle: "圖像",
+        iconChevron: "箭頭",
+        iconDot: "圓點",
+        iconEllipsis: "三個點",
+        iconEye: "眼睛",
+        iconDoubleChevron: "雙箭頭",
+        behaviorTitle: "行為",
+        rehideTitle: "自動重新隱藏",
+        rehideNever: "永不",
+        rehideSeconds: "%d 秒後",
+        rehideMinute: "1 分鐘後",
+        hideAtLaunch: "App 啟動時隱藏圖像",
+        emptyClick: "按一下選單列的空白處以顯示或隱藏",
+        emptyClickDetail: "在 App 選單和圖像之間按一下，與按一下簾幕圖像效果相同。",
+        limits: "圖像會依 App 隱藏，使用的就是「系統設定」›「選單列」中的開關：有多個圖像的 App 會全部隱藏。時鐘、Wi-Fi、電池和控制中心一律可見。結束 App 時所有圖像都會重新顯示。",
+        needsAccess: "簾幕需要取用選單列的 App 列表才能隱藏圖像。請在簾幕設定中授予取用權限。",
+        accessTitle: "取用選單列 App 列表",
+        accessBody: "簾幕透過「系統設定」›「選單列」中 App 的開關來隱藏它的圖像。只有在你選擇該檔案後，macOS 才會打開這個列表。",
+        accessButton: "授予取用權限⋯",
+        accessGranted: "已授予取用權限",
+        panelMessage: "選擇「group.com.apple.controlcenter.plist」，然後按一下「授予取用權限」。簾幕只會更改你隱藏的 App 的選單列開關。",
+        panelPrompt: "授予取用權限")
+
+    static let zhHK = ForkMenuCurtainStrings(
+        title: "簾幕",
+        summary: "隱藏你選擇的選單列圖像：把它們放在簾幕圖像的左邊，然後按一下簾幕圖像便可隱藏或顯示。",
+        tooltip: "簾幕：顯示或隱藏圖像",
+        firstHint: "按住 ⌘ 將要隱藏的圖像拖到這個圖像的左邊。之後按一下它便可隱藏或顯示。",
+        needsAccessibility: "簾幕需要輔助使用權限才能看到圖像的位置。請在簾幕設定中開啟。",
+        menuShow: "顯示圖像",
+        menuHide: "隱藏圖像",
+        menuSettings: "簾幕設定⋯",
+        unavailable: "簾幕需要 macOS 26 或以上版本。",
+        howToTitle: "使用方式",
+        howToBody: "按住 ⌘ 將要隱藏的圖像拖到選單列中簾幕圖像的左邊。按一下可隱藏或顯示，按右鍵可打開它的選單。",
+        iconTitle: "圖像",
+        iconChevron: "箭頭",
+        iconDot: "圓點",
+        iconEllipsis: "三個點",
+        iconEye: "眼睛",
+        iconDoubleChevron: "雙箭頭",
+        behaviorTitle: "行為",
+        rehideTitle: "自動重新隱藏",
+        rehideNever: "永不",
+        rehideSeconds: "%d 秒後",
+        rehideMinute: "1 分鐘後",
+        hideAtLaunch: "App 啟動時隱藏圖像",
+        emptyClick: "按一下選單列的空白處以顯示或隱藏",
+        emptyClickDetail: "在 App 選單和圖像之間按一下，與按一下簾幕圖像效果相同。",
+        limits: "圖像會依 App 隱藏，使用的就是「系統設定」›「選單列」中的開關：有多個圖像的 App 會全部隱藏。時鐘、Wi-Fi、電池和控制中心一律可見。結束 App 時所有圖像都會重新顯示。",
+        needsAccess: "簾幕需要取用選單列的 App 列表才可隱藏圖像。請在簾幕設定中授予取用權限。",
+        accessTitle: "取用選單列 App 列表",
+        accessBody: "簾幕透過「系統設定」›「選單列」中 App 的開關來隱藏它的圖像。只有在你選擇該檔案後，macOS 才會打開這個列表。",
+        accessButton: "授予取用權限⋯",
+        accessGranted: "已授予取用權限",
+        panelMessage: "選擇「group.com.apple.controlcenter.plist」，然後按一下「授予取用權限」。簾幕只會更改你隱藏的 App 的選單列開關。",
+        panelPrompt: "授予取用權限")
+}

@@ -118,6 +118,8 @@ FORK_SOURCES+=(Sources/Vorssaint/Fork/MacBackup/Core/*.swift Sources/Vorssaint/F
 FORK_SOURCES+=(Sources/Vorssaint/Fork/Glance/Pure/*.swift Sources/Vorssaint/Fork/Glance/Strings/*.swift)
 # File Transcription: its pure folder.
 FORK_SOURCES+=(Sources/Vorssaint/Fork/Transcribe/Pure/*.swift)
+# Curtain: its pure folder.
+FORK_SOURCES+=(Sources/Vorssaint/Fork/MenuCurtain/Pure/*.swift)
 shopt -u nullglob
 
 # La liste officielle : les lignes Sources/… du bloc TEST_SOURCES=( … ) de build.sh.

@@ -16,6 +16,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
     case macBackup
     case glanceFocus
     case fileTranscription
+    case menuCurtain
 
     var id: String { rawValue }
 
@@ -28,6 +29,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: return ForkDefaultsKey.macBackupEnabled
         case .glanceFocus: return ForkDefaultsKey.glanceEnabled
         case .fileTranscription: return ForkDefaultsKey.transcribeEnabled
+        case .menuCurtain: return ForkDefaultsKey.menuCurtainEnabled
         }
     }
 
@@ -39,6 +41,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: return "clock.arrow.circlepath"
         case .glanceFocus: return "eyes"
         case .fileTranscription: return "waveform.badge.magnifyingglass"
+        case .menuCurtain: return "menubar.rectangle"
         }
     }
 
@@ -51,6 +54,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: return .teal
         case .glanceFocus: return .indigo
         case .fileTranscription: return .orange
+        case .menuCurtain: return .gray
         }
     }
 
@@ -58,7 +62,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
     /// Accessibility.
     var needsAccessibility: Bool {
         switch self {
-        case .trackpadGestures, .dictation, .glanceFocus: return true
+        case .trackpadGestures, .dictation, .glanceFocus, .menuCurtain: return true
         case .meetings, .macBackup, .fileTranscription: return false
         }
     }
@@ -68,7 +72,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
     var needsScreenRecording: Bool {
         switch self {
         case .meetings: return true
-        case .trackpadGestures, .dictation, .macBackup, .glanceFocus, .fileTranscription: return false
+        case .trackpadGestures, .dictation, .macBackup, .glanceFocus, .fileTranscription, .menuCurtain: return false
         }
     }
 
@@ -77,7 +81,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
     var needsMicrophone: Bool {
         switch self {
         case .meetings: return true
-        case .trackpadGestures, .dictation, .macBackup, .glanceFocus, .fileTranscription: return false
+        case .trackpadGestures, .dictation, .macBackup, .glanceFocus, .fileTranscription, .menuCurtain: return false
         }
     }
 
@@ -89,6 +93,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: return text.macBackupTitle
         case .glanceFocus: return text.glanceTitle
         case .fileTranscription: return text.transcribeTitle
+        case .menuCurtain: return text.curtainTitle
         }
     }
 
@@ -100,6 +105,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: return text.macBackupSummary
         case .glanceFocus: return text.glanceSummary
         case .fileTranscription: return text.transcribeSummary
+        case .menuCurtain: return text.curtainSummary
         }
     }
 
@@ -114,6 +120,7 @@ enum ForkFeature: String, CaseIterable, Identifiable {
         case .macBackup: ForkMacBackupApp.sync()
         case .glanceFocus: ForkGlance.sync()
         case .fileTranscription: ForkTranscribeQueue.shared.sync()
+        case .menuCurtain: ForkMenuCurtain.sync()
         }
     }
 }

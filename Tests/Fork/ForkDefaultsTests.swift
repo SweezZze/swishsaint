@@ -52,6 +52,7 @@ enum ForkDefaultsTests {
         let addedSinceFork = addedBeforeMacBackup.union(ForkMacBackupDefaults.registered.keys)
             .union(ForkGlanceDefaults.registered.keys)
             .union(ForkTranscribeDefaults.registered.keys)
+            .union(ForkMenuCurtainDefaults.registered.keys)
             .union([ForkDefaultsKey.islandHidesFullscreenMedia])
         suite.expect(Set(ForkDefaults.legacyKeys.values) == Set(ForkDefaults.registered.keys).subtracting(addedSinceFork)
                         && ForkDefaults.legacyKeys.count == ForkDefaults.registered.count - addedSinceFork.count,

@@ -21,6 +21,7 @@ struct ForkTests {
             ("fork-dictation-machine", { ForkDictationMachineTests.run(suite) }),
             ("fork-dictation-replacements", { ForkDictationReplacementsTests.run(suite) }),
             ("fork-transcribe", { ForkTranscribeTests.run(suite) }),
+            ("fork-menu-curtain", { ForkMenuCurtainTests.run(suite) }),
             ("fork-dictation-shortcuts", { ForkDictationShortcutTests.run(suite) }),
             ("fork-dictation-parakeet-offer", { ForkDictationParakeetOfferTests.run(suite) }),
             ("fork-dictation-history", { ForkDictationHistoryTests.run(suite) }),
