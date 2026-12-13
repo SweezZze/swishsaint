@@ -55,7 +55,6 @@ final class ForkMenuCurtain: NSObject {
     private var generation = 0
     private var settings = Settings()
     private var rehideTimer: Timer?
-    private var clickMonitor: Any?
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var accessibilityObserver: AnyCancellable?
     private var popover: NSPopover?
@@ -141,9 +140,8 @@ final class ForkMenuCurtain: NSObject {
             .sink { [weak self] granted in
                 if !granted { self?.setHidden(false, byPerson: false) }
             }
-        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
-            self?.clickedElsewhere(event)
-        }
+        // Clicks are only watched while « click on an empty spot » is on.
+        if settings.emptyClick { ForkMenuCurtainClickTap.start() }
     }
 
     private func uninstall() {
@@ -152,8 +150,7 @@ final class ForkMenuCurtain: NSObject {
         restore()
         rehideTimer?.invalidate()
         rehideTimer = nil
-        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
-        clickMonitor = nil
+        ForkMenuCurtainClickTap.stop()
         for (center, token) in observers { center.removeObserver(token) }
         observers = []
         accessibilityObserver = nil
@@ -173,6 +170,9 @@ final class ForkMenuCurtain: NSObject {
         let current = Settings.current
         guard current != settings else { return }
         let rehideChanged = current.rehideSeconds != settings.rehideSeconds
+        if current.emptyClick != settings.emptyClick {
+            if current.emptyClick { ForkMenuCurtainClickTap.start() } else { ForkMenuCurtainClickTap.stop() }
+        }
         settings = current
         updateIcon()
         if rehideChanged, rehideTimer != nil { scheduleRehide() }
@@ -376,20 +376,49 @@ final class ForkMenuCurtain: NSObject {
         return mouse.y >= screen.frame.maxY - ForkMenuCurtainScreen.barHeight(screen)
     }
 
-    /// A click in another app on an empty spot of the menu bar, if asked:
-    /// shows or hides like a click on Curtain's icon.
-    private func clickedElsewhere(_ event: NSEvent) {
-        guard item != nil, settings.emptyClick, AXIsProcessTrusted(), let point = event.cgEvent?.location,
+    /// From `ForkMenuCurtainClickTap`, on the main thread.
+    static func clicked(at point: CGPoint) {
+        shared.clickedElsewhere(at: point)
+    }
+
+    /// A click on an empty spot of the menu bar, if asked: shows or hides
+    /// like a click on Curtain's icon. A click on an icon (this one included)
+    /// or a menu is not an empty spot.
+    private func clickedElsewhere(at point: CGPoint) {
+        guard item != nil, settings.emptyClick, AXIsProcessTrusted(),
               let (display, barHeight) = ForkMenuCurtainScreen.display(containing: point),
               ForkMenuCurtainLayout.isInMenuBar(point, display: display, barHeight: barHeight) else { return }
         let current = generation
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let role = ForkMenuCurtainInventory.role(at: point)
             DispatchQueue.main.async {
-                guard let self, self.item != nil, self.generation == current,
-                      ForkMenuCurtainLayout.isEmptySpot(role: role) else { return }
-                self.setHidden(!self.wantsHidden, byPerson: true)
+                guard let self, self.item != nil, self.generation == current else { return }
+                if ForkMenuCurtainLayout.isEmptySpot(role: role) {
+                    self.setHidden(!self.wantsHidden, byPerson: true)
+                } else if role == nil, NSApp.isActive, !self.ownIconContains(point) {
+                    self.toggleUnlessMenuOpens(after: current)
+                }
             }
+        }
+    }
+
+    /// While this app is in front the bar is its own, and Accessibility
+    /// does not answer a process about itself: the click is on one of its
+    /// menus if a menu opens, on an empty spot otherwise.
+    private func toggleUnlessMenuOpens(after current: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self, self.item != nil, self.generation == current, !ForkMenuCurtainScreen.menuIsOpen()
+            else { return }
+            self.setHidden(!self.wantsHidden, byPerson: true)
+        }
+    }
+
+    /// Whether a point (top-left origin) is on one of this app's menu bar icons.
+    private func ownIconContains(_ point: CGPoint) -> Bool {
+        guard let primary = NSScreen.screens.first else { return true }
+        let flipped = CGPoint(x: point.x, y: primary.frame.maxY - point.y)
+        return NSApp.windows.contains { window in
+            window.isVisible && window.level == .statusBar && window.frame.contains(flipped)
         }
     }
 }
