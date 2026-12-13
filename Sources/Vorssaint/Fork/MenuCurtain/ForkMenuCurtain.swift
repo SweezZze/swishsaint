@@ -52,6 +52,8 @@ final class ForkMenuCurtain: NSObject {
     private var generation = 0
     private var settings = Settings()
     private var clock: CGRect?
+    /// The list macOS holds now, so a launch that changes nothing asks nothing.
+    private var allowedNow: [String]?
     private var replayingClock = false
     private var rehideTimer: Timer?
     private var clickMonitor: Any?
@@ -298,8 +300,7 @@ final class ForkMenuCurtain: NSObject {
     }
 
     private func activate(_ current: Int) {
-        let running = ForkMenuCurtainInventory.runningBundles().map(\.bundleID)
-        let allowed = ForkMenuCurtainLayout.allowed(running: running, sides: sides, own: ownBundle)
+        let allowed = allowedList()
         ForkMenuCurtainVisibility.activate(systemItems: ForkMenuCurtainLayout.systemItems, bundles: allowed) { [weak self] new in
             guard let self else {
                 ForkMenuCurtainVisibility.invalidate(new)
@@ -320,6 +321,7 @@ final class ForkMenuCurtain: NSObject {
             // The new list first, then the old one goes: no flash of icons.
             let old = self.assertion
             self.assertion = new
+            self.allowedNow = allowed
             ForkMenuCurtainVisibility.invalidate(old)
         }
     }
@@ -327,6 +329,12 @@ final class ForkMenuCurtain: NSObject {
     private func lift() {
         ForkMenuCurtainVisibility.invalidate(assertion)
         assertion = nil
+        allowedNow = nil
+    }
+
+    private func allowedList() -> [String] {
+        let running = ForkMenuCurtainInventory.runningBundles().map(\.bundleID)
+        return ForkMenuCurtainLayout.allowed(running: running, sides: sides, own: ownBundle)
     }
 
     /// Curtain's icon and its display, in Accessibility's coordinates.
@@ -345,8 +353,11 @@ final class ForkMenuCurtain: NSObject {
     private func appLaunched(_ note: Notification) {
         guard assertion != nil,
               let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-              let bundle = app.bundleIdentifier, sides[bundle] != true else { return }
-        // Off the list, a new app would lose its icons without being placed.
+              let bundle = app.bundleIdentifier, sides[bundle] != true,
+              !["xpc", "appex"].contains(app.bundleURL?.pathExtension ?? "") else { return }
+        // Off the list, a new app would lose its icons without being placed;
+        // a launch already on it (a burst at login) asks macOS nothing.
+        guard allowedList() != allowedNow else { return }
         reapply()
     }
 
@@ -395,7 +406,15 @@ final class ForkMenuCurtain: NSObject {
     private func clickedElsewhere(_ event: NSEvent) {
         guard item != nil, !replayingClock, let point = event.cgEvent?.location else { return }
         if assertion != nil, ForkMenuCurtainLayout.hits(point, clock) {
-            replayClock(at: point)
+            // The frame read before hiding is only a first sort: the clock may
+            // have grown, or a full screen app may be under the pointer.
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let onClock = ForkMenuCurtainInventory.isClock(at: point)
+                DispatchQueue.main.async {
+                    guard let self, onClock, self.item != nil, self.assertion != nil, !self.replayingClock else { return }
+                    self.replayClock(at: point)
+                }
+            }
             return
         }
         guard settings.emptyClick, AXIsProcessTrusted(),
@@ -414,20 +433,22 @@ final class ForkMenuCurtain: NSObject {
 
     private func replayClock(at point: CGPoint) {
         replayingClock = true
-        let current = generation
         lift()
         // MenuBarAgent takes the click once it has dropped the list.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             let source = CGEventSource(stateID: .hidSystemState)
             for type in [CGEventType.leftMouseDown, .leftMouseUp] {
-                CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point,
-                        mouseButton: .left)?.post(tap: .cghidEventTap)
+                let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point,
+                                    mouseButton: .left)
+                event?.setIntegerValueField(.mouseEventClickState, value: 1)
+                event?.post(tap: .cghidEventTap)
             }
             // Notification Center stays open once it has taken the click.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 guard let self else { return }
                 self.replayingClock = false
-                guard self.generation == current else { return }
+                // Whatever happened meanwhile, a curtain still meant closed closes.
+                guard self.assertion == nil else { return }
                 self.reapply()
             }
         }

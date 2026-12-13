@@ -70,11 +70,22 @@ enum ForkMenuCurtainInventory {
     static func role(at point: CGPoint) -> String? {
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, shortTimeout)
-        var element: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
-              let element else { return nil }
-        AXUIElementSetMessagingTimeout(element, shortTimeout)
-        return string(element, kAXRoleAttribute)
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
+              let hit else { return nil }
+        AXUIElementSetMessagingTimeout(hit, shortTimeout)
+        return string(hit, kAXRoleAttribute)
+    }
+
+    /// Whether the clock is under a point (top-left origin). Off the main thread.
+    static func isClock(at point: CGPoint) -> Bool {
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, shortTimeout)
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
+              let hit else { return false }
+        AXUIElementSetMessagingTimeout(hit, shortTimeout)
+        return string(hit, kAXIdentifierAttribute) == clockIdentifier
     }
 
     /// nil when the app did not answer in time.
