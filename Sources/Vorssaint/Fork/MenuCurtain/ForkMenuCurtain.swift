@@ -6,18 +6,23 @@ import Combine
 import SwiftUI
 
 /// Curtain's icon in the menu bar and what it hides. Its icon is the
-/// boundary: the apps whose icons sit on its left lose them while the curtain
-/// is closed (`ForkMenuCurtainVisibility`), macOS's own items stay. Every
-/// entry point checks the feature, macOS 27 and Accessibility; switching it
-/// off gives every icon back and stops every timer, monitor and observer.
+/// boundary: the apps whose icons sit on its left are switched off in System
+/// Settings › Menu Bar while the curtain is closed (`ForkMenuCurtainAppList`),
+/// and switched back on when it opens, when the app quits, and at the next
+/// launch after a crash (the journal). macOS's own items stay. Every entry
+/// point checks the feature, Accessibility and the list's access; switching
+/// it off gives every icon back and stops every timer, monitor and observer.
 /// Main thread only.
 final class ForkMenuCurtain: NSObject {
     static let shared = ForkMenuCurtain()
 
     static let autosaveName = "fork.menuCurtain.toggle"
 
-    /// Whether this macOS has the allow-list Curtain hides with.
-    static var isSupported: Bool { ForkMenuCurtainVisibility.isAvailable }
+    /// The per-app switches came with macOS 26.
+    static var isSupported: Bool {
+        if #available(macOS 26, *) { return true }
+        return false
+    }
 
     /// At launch (`ForkBootstrap`): hides at once if the person asked for it.
     static func start() {
@@ -44,21 +49,15 @@ final class ForkMenuCurtain: NSObject {
     }
 
     private var item: NSStatusItem?
-    /// The allow-list macOS holds while icons are hidden.
-    private var assertion: AnyObject?
-    /// What the person asked for; the list may wait (a camera in use, a read).
+    /// What the person asked for.
     private var wantsHidden = false
     /// Bumped by every change of intent: work started for an older one is dropped.
     private var generation = 0
     private var settings = Settings()
-    /// The list macOS holds now, so a launch that changes nothing asks nothing.
-    private var allowedNow: [String]?
-    private var replayingClock = false
     private var rehideTimer: Timer?
     private var clickMonitor: Any?
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var accessibilityObserver: AnyCancellable?
-    private var capture: ForkMenuCurtainCapture?
     private var popover: NSPopover?
 
     private var text: ForkMenuCurtainStrings { ForkMenuCurtainStrings.strings(L10n.shared.language) }
@@ -67,6 +66,12 @@ final class ForkMenuCurtain: NSObject {
     private var sides: [String: Bool] {
         get { ForkMenuCurtainLayout.decodeSides(UserDefaults.standard.string(forKey: ForkDefaultsKey.menuCurtainSections)) }
         set { UserDefaults.standard.set(ForkMenuCurtainLayout.encodeSides(newValue), forKey: ForkDefaultsKey.menuCurtainSections) }
+    }
+
+    /// The apps Curtain switched off, kept across a crash.
+    private var switchedOff: Set<String> {
+        get { ForkMenuCurtainTrackedList.decodeJournal(UserDefaults.standard.string(forKey: ForkDefaultsKey.menuCurtainSwitchedOff)) }
+        set { UserDefaults.standard.set(ForkMenuCurtainTrackedList.encodeJournal(newValue), forKey: ForkDefaultsKey.menuCurtainSwitchedOff) }
     }
 
     // MARK: On and off
@@ -81,7 +86,17 @@ final class ForkMenuCurtain: NSObject {
             return
         }
         install()
-        if atLaunch && UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHideAtLaunch) {
+        let hideAtLaunch = atLaunch && UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHideAtLaunch)
+        if !switchedOff.isEmpty {
+            // Left switched off by a crash: kept hidden if asked, given back otherwise.
+            if hideAtLaunch {
+                wantsHidden = true
+                updateIcon()
+            } else {
+                restore()
+            }
+        }
+        if hideAtLaunch {
             // Leaves macOS time to place this icon and the other apps theirs.
             let current = generation
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
@@ -115,11 +130,9 @@ final class ForkMenuCurtain: NSObject {
         observe(NotificationCenter.default, UserDefaults.didChangeNotification) { [weak self] _ in
             self?.refreshSettings()
         }
-        observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didLaunchApplicationNotification) { [weak self] note in
-            self?.appLaunched(note)
-        }
-        observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification) { [weak self] _ in
-            self?.reapply()
+        // Quitting gives every icon back: nothing stays switched off behind the person.
+        observe(NotificationCenter.default, NSApplication.willTerminateNotification) { [weak self] _ in
+            self?.restore()
         }
         accessibilityObserver = Permissions.shared.$accessibility
             .removeDuplicates()
@@ -128,9 +141,6 @@ final class ForkMenuCurtain: NSObject {
             .sink { [weak self] granted in
                 if !granted { self?.setHidden(false, byPerson: false) }
             }
-        let capture = ForkMenuCurtainCapture()
-        capture.onChange = { [weak self] in self?.captureChanged() }
-        self.capture = capture
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
             self?.clickedElsewhere(event)
         }
@@ -139,7 +149,7 @@ final class ForkMenuCurtain: NSObject {
     private func uninstall() {
         generation += 1
         wantsHidden = false
-        lift()
+        restore()
         rehideTimer?.invalidate()
         rehideTimer = nil
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
@@ -147,11 +157,8 @@ final class ForkMenuCurtain: NSObject {
         for (center, token) in observers { center.removeObserver(token) }
         observers = []
         accessibilityObserver = nil
-        capture?.stop()
-        capture = nil
         popover?.close()
         popover = nil
-        replayingClock = false
         if let item { NSStatusBar.system.removeStatusItem(item) }
         item = nil
     }
@@ -244,94 +251,87 @@ final class ForkMenuCurtain: NSObject {
         if hidden {
             hide(explaining: byPerson)
         } else {
-            lift()
+            restore()
             if byPerson { scheduleRehide() }
         }
     }
 
-    /// Reads where the icons are (only right while nothing is hidden), then
-    /// hands macOS the list of apps that keep theirs.
+    /// Reads where the icons are, then switches off the apps on the left.
     private func hide(explaining: Bool) {
         guard AXIsProcessTrusted() else {
-            wantsHidden = false
-            updateIcon()
-            if explaining { explain(text.needsAccessibility) }
+            fail(explaining ? text.needsAccessibility : nil)
             return
         }
-        // While another app records, nothing is hidden; `captureChanged` hides after.
-        guard capture?.isActive != true else { return }
-        guard assertion == nil else {
-            reapply()
+        // A click on the icon without access asks for it right away.
+        guard ForkMenuCurtainAppList.hasAccess
+                || (explaining && ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt))
+        else {
+            fail(explaining ? text.needsAccess : nil)
             return
         }
         guard let geometry = toggleGeometry() else {
-            wantsHidden = false
-            updateIcon()
+            fail(nil)
             return
         }
         let current = generation
         let own = ownBundle
         ForkMenuCurtainInventory.snapshot { [weak self] snapshot in
             guard let self, self.generation == current, self.wantsHidden, self.item != nil else { return }
+            // Apps already switched off are not in the read: they keep their side.
             let read = ForkMenuCurtainLayout.sides(of: snapshot.items, toggle: geometry.frame,
                                                    display: geometry.display, own: own)
             let sides = ForkMenuCurtainLayout.remembering(read, over: self.sides)
             self.sides = sides
-            let running = ForkMenuCurtainInventory.runningBundles().map(\.bundleID)
-            guard !ForkMenuCurtainLayout.hiddenApps(running: running, sides: sides, own: own).isEmpty else {
+            guard let list = ForkMenuCurtainAppList.read() else {
+                self.fail(explaining ? self.text.needsAccess : nil)
+                return
+            }
+            let switches = ForkMenuCurtainTrackedList.switches(list)
+            let ownTracked = own.flatMap { ForkMenuCurtainTrackedList.trackedID(for: $0, among: Set(switches.keys)) }
+            // Only apps whose switch is on: one the person turned off stays theirs.
+            let wanted = Set(ForkMenuCurtainLayout.toHide(sides: sides, own: own).compactMap {
+                self.trackedID(for: $0, among: switches)
+            }).subtracting(ownTracked.map { [$0] } ?? []).filter { switches[$0] == true }
+            guard !wanted.isEmpty || !self.switchedOff.isEmpty else {
                 // Nothing placed on the left yet: say how, rather than look broken.
-                self.wantsHidden = false
-                self.updateIcon()
-                if explaining { self.explain(self.text.firstHint) }
+                self.fail(explaining ? self.text.firstHint : nil)
                 return
             }
-            self.activate(current)
+            guard let changed = ForkMenuCurtainAppList.setAllowed(false, for: wanted) else {
+                self.fail(explaining ? self.text.needsAccess : nil)
+                return
+            }
+            self.switchedOff.formUnion(changed)
         }
     }
 
-    /// Hands macOS the list again from the sides already known: a new app,
-    /// a wake, the end of a recording elsewhere.
-    private func reapply() {
-        guard item != nil, wantsHidden, capture?.isActive != true, AXIsProcessTrusted() else { return }
-        activate(generation)
+    /// Switches back on every app Curtain switched off.
+    private func restore() {
+        let journal = switchedOff
+        guard !journal.isEmpty, ForkMenuCurtainAppList.setAllowed(true, for: journal) != nil else { return }
+        switchedOff = []
     }
 
-    private func activate(_ current: Int) {
-        let allowed = allowedList()
-        ForkMenuCurtainVisibility.activate(systemItems: ForkMenuCurtainLayout.systemItems, bundles: allowed) { [weak self] new in
-            guard let self else {
-                ForkMenuCurtainVisibility.invalidate(new)
-                return
+    private func fail(_ message: String?) {
+        wantsHidden = false
+        updateIcon()
+        if let message { explain(message) }
+    }
+
+    /// The list's name for a running bundle: itself, the app it lives in by
+    /// name (`com.macpaw.CleanMyMac4.Menu`), or the app around its bundle.
+    private func trackedID(for bundle: String, among switches: [String: Bool]) -> String? {
+        let tracked = Set(switches.keys)
+        if let id = ForkMenuCurtainTrackedList.trackedID(for: bundle, among: tracked) { return id }
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).first,
+              var url = app.bundleURL else { return nil }
+        while url.pathComponents.count > 1 {
+            url.deleteLastPathComponent()
+            if url.pathExtension == "app", let id = Bundle(url: url)?.bundleIdentifier, tracked.contains(id) {
+                return id
             }
-            guard let new else {
-                if self.generation == current, self.assertion == nil {
-                    self.wantsHidden = false
-                    self.updateIcon()
-                }
-                return
-            }
-            guard self.generation == current, self.wantsHidden, self.item != nil,
-                  self.capture?.isActive != true, !self.replayingClock else {
-                ForkMenuCurtainVisibility.invalidate(new)
-                return
-            }
-            // The new list first, then the old one goes: no flash of icons.
-            let old = self.assertion
-            self.assertion = new
-            self.allowedNow = allowed
-            ForkMenuCurtainVisibility.invalidate(old)
         }
-    }
-
-    private func lift() {
-        ForkMenuCurtainVisibility.invalidate(assertion)
-        assertion = nil
-        allowedNow = nil
-    }
-
-    private func allowedList() -> [String] {
-        let running = ForkMenuCurtainInventory.runningBundles().map(\.bundleID)
-        return ForkMenuCurtainLayout.allowed(running: running, sides: sides, own: ownBundle)
+        return nil
     }
 
     /// Curtain's icon and its display, in Accessibility's coordinates.
@@ -346,27 +346,6 @@ final class ForkMenuCurtain: NSObject {
     }
 
     // MARK: What happens around
-
-    private func appLaunched(_ note: Notification) {
-        guard assertion != nil,
-              let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-              let bundle = app.bundleIdentifier, sides[bundle] != true,
-              !["xpc", "appex"].contains(app.bundleURL?.pathExtension ?? "") else { return }
-        // Off the list, a new app would lose its icons without being placed;
-        // a launch already on it (a burst at login) asks macOS nothing.
-        guard allowedList() != allowedNow else { return }
-        reapply()
-    }
-
-    private func captureChanged() {
-        guard item != nil, wantsHidden else { return }
-        if capture?.isActive == true {
-            lift()
-        } else if assertion == nil {
-            generation += 1
-            hide(explaining: false)
-        }
-    }
 
     private func scheduleRehide() {
         rehideTimer?.invalidate()
@@ -397,51 +376,19 @@ final class ForkMenuCurtain: NSObject {
         return mouse.y >= screen.frame.maxY - ForkMenuCurtainScreen.barHeight(screen)
     }
 
-    /// A click in another app. On the clock while hidden: macOS ignores it
-    /// under the allow-list, so Curtain lifts it, replays the click and
-    /// hides again. On an empty spot of the menu bar, if asked: toggles.
+    /// A click in another app on an empty spot of the menu bar, if asked:
+    /// shows or hides like a click on Curtain's icon.
     private func clickedElsewhere(_ event: NSEvent) {
-        guard item != nil, !replayingClock, AXIsProcessTrusted(), let point = event.cgEvent?.location,
+        guard item != nil, settings.emptyClick, AXIsProcessTrusted(), let point = event.cgEvent?.location,
               let (display, barHeight) = ForkMenuCurtainScreen.display(containing: point),
               ForkMenuCurtainLayout.isInMenuBar(point, display: display, barHeight: barHeight) else { return }
-        let hidden = assertion != nil
-        guard hidden || settings.emptyClick else { return }
         let current = generation
-        // What is under the click, asked off the main thread: the clock (macOS
-        // names it), an empty spot (the bar itself), or anything else.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let hit = ForkMenuCurtainInventory.hit(at: point)
+            let role = ForkMenuCurtainInventory.role(at: point)
             DispatchQueue.main.async {
-                guard let self, self.item != nil, !self.replayingClock else { return }
-                if hit.isClock {
-                    if self.assertion != nil { self.replayClock(at: point) }
-                } else if self.settings.emptyClick, self.generation == current,
-                          ForkMenuCurtainLayout.isEmptySpot(role: hit.role) {
-                    self.setHidden(!self.wantsHidden, byPerson: true)
-                }
-            }
-        }
-    }
-
-    private func replayClock(at point: CGPoint) {
-        replayingClock = true
-        lift()
-        // MenuBarAgent takes the click once it has dropped the list.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-            let source = CGEventSource(stateID: .hidSystemState)
-            for type in [CGEventType.leftMouseDown, .leftMouseUp] {
-                let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point,
-                                    mouseButton: .left)
-                event?.setIntegerValueField(.mouseEventClickState, value: 1)
-                event?.post(tap: .cghidEventTap)
-            }
-            // Notification Center stays open once it has taken the click.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                guard let self else { return }
-                self.replayingClock = false
-                // Whatever happened meanwhile, a curtain still meant closed closes.
-                guard self.assertion == nil else { return }
-                self.reapply()
+                guard let self, self.item != nil, self.generation == current,
+                      ForkMenuCurtainLayout.isEmptySpot(role: role) else { return }
+                self.setHidden(!self.wantsHidden, byPerson: true)
             }
         }
     }

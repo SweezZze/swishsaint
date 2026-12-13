@@ -6,10 +6,11 @@ import Foundation
 
 /// Curtain (« Rideau ») hides the menu bar icons of the apps placed left of
 /// its own icon. On macOS 27 an oversized separator no longer pushes icons
-/// away (the system drops it or folds the bar behind its « arrow), so the
-/// hiding goes through the menu bar allow-list macOS keeps for its exam mode,
-/// as Hidden Bar 1.11 does: every app not on the list loses its icons until
-/// the list is dropped, and macOS gives them back if this app ends.
+/// away (the system drops it or folds the bar behind its « arrow), and the
+/// exam mode allow-list Hidden Bar 1.11 uses also shuts Notification Center.
+/// So Curtain flips each app's own switch, the one of System Settings › Menu
+/// Bar (Control Center's `trackedApplications`), as Thaw's Native hiding does,
+/// and keeps a journal of what it switched off to always switch it back on.
 extension ForkDefaultsKey {
     static let menuCurtainEnabled = "fork.menuCurtain.enabled"
     /// `ForkMenuCurtainIcon`.
@@ -27,6 +28,10 @@ extension ForkDefaultsKey {
     static let menuCurtainSections = "fork.menuCurtain.sections"
     /// The first-use explanation was shown under the icon.
     static let menuCurtainHintShown = "fork.menuCurtain.hintShown"
+    /// The bookmark to Control Center's app list, picked by the person.
+    static let menuCurtainAppListBookmark = "fork.menuCurtain.appListBookmark"
+    /// JSON `[bundle id]`: the apps Curtain switched off, to switch back on.
+    static let menuCurtainSwitchedOff = "fork.menuCurtain.switchedOff"
 }
 
 enum ForkMenuCurtainDefaults {
@@ -39,7 +44,8 @@ enum ForkMenuCurtainDefaults {
     ]
 
     /// The arrangement belongs to this Mac's menu bar, not to the person.
-    static let machineKeys = [ForkDefaultsKey.menuCurtainSections, ForkDefaultsKey.menuCurtainHintShown]
+    static let machineKeys = [ForkDefaultsKey.menuCurtainSections, ForkDefaultsKey.menuCurtainHintShown,
+                              ForkDefaultsKey.menuCurtainAppListBookmark, ForkDefaultsKey.menuCurtainSwitchedOff]
 }
 
 /// The look of Curtain's own icon. Each style has a symbol for « icons
@@ -93,13 +99,8 @@ struct ForkMenuCurtainItem: Equatable {
 }
 
 enum ForkMenuCurtainLayout {
-    /// What the allow-list keeps without naming it: macOS's own items (clock,
-    /// Wi-Fi, Control Center…). Identifiers it does not know are ignored, so
-    /// the range covers items a given Mac lacks (0-63 checked on 27.0).
-    static let systemItems = Array(0..<64)
-
-    /// Owners of macOS's own items, never sorted by side: the allow-list
-    /// keeps them through `systemItems`.
+    /// Owners of macOS's own items, never sorted by side: their switch is
+    /// not in the list, and they always stay.
     static let systemOwners: Set<String> = ["com.apple.MenuBarAgent", "com.apple.controlcenter"]
 
     /// Which side of Curtain's icon each app's icons are on. Only icons in the
@@ -124,22 +125,9 @@ enum ForkMenuCurtainLayout {
         earlier.merging(read) { _, new in new }
     }
 
-    /// The allow-list while hidden: every running app except those placed on
-    /// the left, and always this app (its own icon is the way back). An app
-    /// never seen stays visible: hiding it would hide an icon nobody placed.
-    static func allowed(running: [String], sides: [String: Bool], own: String?) -> [String] {
-        var seen = Set<String>()
-        var list: [String] = []
-        for bundle in (own.map { [$0] } ?? []) + running where seen.insert(bundle).inserted {
-            if bundle != own, sides[bundle] == true { continue }
-            list.append(bundle)
-        }
-        return list
-    }
-
-    /// The apps that lose their icons with that list, among those placed.
-    static func hiddenApps(running: [String], sides: [String: Bool], own: String?) -> Set<String> {
-        Set(running).subtracting(allowed(running: running, sides: sides, own: own))
+    /// The apps to switch off: placed on the left, never this app.
+    static func toHide(sides: [String: Bool], own: String?) -> Set<String> {
+        Set(sides.filter { $0.value && $0.key != own }.map(\.key))
     }
 
     static func decodeSides(_ json: String?) -> [String: Bool] {
@@ -179,5 +167,68 @@ enum ForkMenuCurtainLayout {
                                  displayTops: [CGFloat]) -> Bool {
         guard layer >= statusLevel, layer <= popUpLevel, height > 40 else { return false }
         return displayTops.contains { abs(top - $0) <= 60 }
+    }
+}
+
+/// Control Center's app list, the switches of System Settings › Menu Bar: an
+/// array of records `{location: {bundle: {_0: id}}, isAllowed: Bool, …}`,
+/// stored as a binary property list inside the `trackedApplications` value.
+enum ForkMenuCurtainTrackedList {
+    static func decode(_ data: Data) -> [Any]? {
+        try? PropertyListSerialization.propertyList(from: data, format: nil) as? [Any]
+    }
+
+    static func encode(_ list: [Any]) -> Data? {
+        try? PropertyListSerialization.data(fromPropertyList: list, format: .binary, options: 0)
+    }
+
+    static func bundle(of entry: Any) -> String? {
+        guard let record = entry as? [String: Any], let location = record["location"] as? [String: Any],
+              let bundle = location["bundle"] as? [String: Any] else { return nil }
+        return bundle["_0"] as? String
+    }
+
+    /// Each app's switch, for the records that carry one.
+    static func switches(_ list: [Any]) -> [String: Bool] {
+        var result: [String: Bool] = [:]
+        for entry in list {
+            guard let bundle = bundle(of: entry), let allowed = (entry as? [String: Any])?["isAllowed"] as? Bool
+            else { continue }
+            result[bundle] = allowed
+        }
+        return result
+    }
+
+    /// The list with these apps' switches set, and the apps actually changed.
+    /// Every other field of a record is kept as macOS wrote it.
+    static func setting(_ allowed: Bool, for bundles: Set<String>, in list: [Any]) -> (list: [Any], changed: Set<String>) {
+        var changed = Set<String>()
+        let updated: [Any] = list.map { entry in
+            guard let bundle = bundle(of: entry), bundles.contains(bundle),
+                  var record = entry as? [String: Any], record["isAllowed"] as? Bool != allowed else { return entry }
+            record["isAllowed"] = allowed
+            changed.insert(bundle)
+            return record
+        }
+        return (updated, changed)
+    }
+
+    /// The record's name for a running bundle: itself, or the app it lives
+    /// in when it is a helper (`com.macpaw.CleanMyMac4.Menu` is listed as
+    /// `com.macpaw.CleanMyMac4`).
+    static func trackedID(for bundle: String, among tracked: Set<String>) -> String? {
+        if tracked.contains(bundle) { return bundle }
+        return tracked.filter { bundle.hasPrefix($0 + ".") }.max { $0.count < $1.count }
+    }
+
+    static func decodeJournal(_ json: String?) -> Set<String> {
+        guard let data = json?.data(using: .utf8), let list = try? JSONDecoder().decode([String].self, from: data)
+        else { return [] }
+        return Set(list)
+    }
+
+    static func encodeJournal(_ bundles: Set<String>) -> String {
+        guard let data = try? JSONEncoder().encode(bundles.sorted()) else { return "[]" }
+        return String(decoding: data, as: UTF8.self)
     }
 }

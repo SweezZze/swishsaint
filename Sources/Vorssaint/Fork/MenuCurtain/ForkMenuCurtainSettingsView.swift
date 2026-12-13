@@ -11,6 +11,7 @@ struct ForkMenuCurtainSettingsView: View {
     @AppStorage(ForkDefaultsKey.menuCurtainRehideSeconds) private var rehideSeconds = ForkMenuCurtainRehide.fallback
     @AppStorage(ForkDefaultsKey.menuCurtainHideAtLaunch) private var hideAtLaunch = true
     @AppStorage(ForkDefaultsKey.menuCurtainEmptyClick) private var emptyClick = false
+    @State private var hasAccess = ForkMenuCurtainAppList.hasAccess
 
     private var text: ForkMenuCurtainStrings { ForkMenuCurtainStrings.strings(l10n.language) }
 
@@ -22,6 +23,28 @@ struct ForkMenuCurtainSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+
+            Section(text.accessTitle) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(text.accessBody)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    if hasAccess {
+                        Label(text.accessGranted, systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                            .fixedSize()
+                    } else {
+                        Button(text.accessButton) {
+                            hasAccess = ForkMenuCurtainAppList.requestAccess(message: text.panelMessage,
+                                                                             prompt: text.panelPrompt)
+                        }
+                        .fixedSize()
+                    }
+                }
+            }
+            .onAppear { hasAccess = ForkMenuCurtainAppList.hasAccess }
 
             Section(text.howToTitle) {
                 Text(text.howToBody)

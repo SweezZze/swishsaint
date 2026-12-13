@@ -15,7 +15,6 @@ enum ForkMenuCurtainInventory {
 
     private static let shortTimeout: Float = 0.1
     private static let longTimeout: Float = 0.5
-    private static let clockIdentifier = "com.apple.menuextra.clock"
 
     private typealias App = (pid: pid_t, bundleID: String)
 
@@ -49,17 +48,16 @@ enum ForkMenuCurtainInventory {
         }
     }
 
-    /// What is at a point of the screen (top-left origin): its role, to tell
-    /// an empty spot of the menu bar from a menu or an icon, and whether it is
-    /// the clock. Off the main thread.
-    static func hit(at point: CGPoint) -> (role: String?, isClock: Bool) {
+    /// The role at a point of the screen (top-left origin), to tell an empty
+    /// spot of the menu bar from a menu or an icon. Off the main thread.
+    static func role(at point: CGPoint) -> String? {
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, shortTimeout)
         var hit: AXUIElement?
         guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
-              let hit else { return (nil, false) }
+              let hit else { return nil }
         AXUIElementSetMessagingTimeout(hit, shortTimeout)
-        return (string(hit, kAXRoleAttribute), string(hit, kAXIdentifierAttribute) == clockIdentifier)
+        return string(hit, kAXRoleAttribute)
     }
 
     /// nil when the app did not answer in time.
@@ -80,13 +78,6 @@ enum ForkMenuCurtainInventory {
             AXUIElementSetMessagingTimeout(child, timeout)
             return frame(child).map { ForkMenuCurtainItem(bundleID: app.bundleID, frame: $0) }
         }
-    }
-
-    private static func extras(_ app: AXUIElement) -> [AXUIElement]? {
-        var bar: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXExtrasMenuBarAttribute as CFString, &bar) == .success,
-              let bar, CFGetTypeID(bar) == AXUIElementGetTypeID() else { return nil }
-        return children(unsafeBitCast(bar, to: AXUIElement.self))
     }
 
     private static func children(_ element: AXUIElement) -> [AXUIElement]? {

@@ -7,7 +7,7 @@ import Foundation
 enum ForkMenuCurtainTests {
     static func run(_ suite: TestSuite) {
         sides(suite)
-        allowList(suite)
+        switches(suite)
         geometry(suite)
         settings(suite)
         strings(suite)
@@ -33,21 +33,43 @@ enum ForkMenuCurtainTests {
                      "a new read wins, an app missing from it keeps its side")
     }
 
-    private static func allowList(_ suite: TestSuite) {
+    private static func switches(_ suite: TestSuite) {
         let sides = ["hidden.app": true, "shown.app": false, "own.app": true]
-        let allowed = ForkMenuCurtainLayout.allowed(running: ["hidden.app", "shown.app", "new.app", "shown.app"],
-                                                    sides: sides, own: "own.app")
-        suite.expect(allowed == ["own.app", "shown.app", "new.app"],
-                     "the list keeps this app first, the apps on the right and apps never placed, once each")
-        suite.expect(ForkMenuCurtainLayout.hiddenApps(running: ["hidden.app", "shown.app"], sides: sides, own: "own.app")
-                        == ["hidden.app"],
-                     "only the apps placed on the left lose their icons")
-        suite.expect(ForkMenuCurtainLayout.hiddenApps(running: ["new.app"], sides: [:], own: nil).isEmpty,
-                     "with nothing placed, nothing is hidden")
+        suite.expect(ForkMenuCurtainLayout.toHide(sides: sides, own: "own.app") == ["hidden.app"],
+                     "only the apps placed on the left are switched off, never this app")
         suite.expect(ForkMenuCurtainLayout.decodeSides(ForkMenuCurtainLayout.encodeSides(sides)) == sides
                         && ForkMenuCurtainLayout.decodeSides("not json").isEmpty
                         && ForkMenuCurtainLayout.decodeSides(nil).isEmpty,
                      "the remembered sides survive a round trip, and a damaged value reads as none")
+
+        func record(_ bundle: String, _ allowed: Bool?) -> [String: Any] {
+            var entry: [String: Any] = ["location": ["bundle": ["_0": bundle]], "menuItemLocations": [1, 2]]
+            if let allowed { entry["isAllowed"] = allowed }
+            return entry
+        }
+        let list: [Any] = [record("a.app", true), record("b.app", false), record("c.app", nil),
+                           ["bundle": ["_0": "marker.app"]]]
+        suite.expect(ForkMenuCurtainTrackedList.switches(list) == ["a.app": true, "b.app": false],
+                     "each app's switch is read from its record; a record without one, or a bare marker, has none")
+        let off = ForkMenuCurtainTrackedList.setting(false, for: ["a.app", "b.app", "missing.app"], in: list)
+        suite.expect(off.changed == ["a.app"]
+                        && ForkMenuCurtainTrackedList.switches(off.list) == ["a.app": false, "b.app": false]
+                        && ((off.list[0] as? [String: Any])?["menuItemLocations"] as? [Int]) == [1, 2]
+                        && off.list.count == list.count,
+                     "switching off changes only what was on, keeps every other field and every record")
+        let data = ForkMenuCurtainTrackedList.encode(off.list)
+        suite.expect(data.flatMap(ForkMenuCurtainTrackedList.decode).map(ForkMenuCurtainTrackedList.switches)
+                        == ["a.app": false, "b.app": false],
+                     "the list survives the binary round trip macOS stores it in")
+        let tracked: Set<String> = ["com.macpaw.CleanMyMac4", "com.macpaw", "x.app"]
+        suite.expect(ForkMenuCurtainTrackedList.trackedID(for: "com.macpaw.CleanMyMac4.Menu", among: tracked)
+                        == "com.macpaw.CleanMyMac4"
+                        && ForkMenuCurtainTrackedList.trackedID(for: "x.app", among: tracked) == "x.app"
+                        && ForkMenuCurtainTrackedList.trackedID(for: "x.application", among: tracked) == nil,
+                     "a helper is named by the closest app it belongs to, never by a mere common start")
+        suite.expect(ForkMenuCurtainTrackedList.decodeJournal(ForkMenuCurtainTrackedList.encodeJournal(["b", "a"]))
+                        == ["a", "b"] && ForkMenuCurtainTrackedList.decodeJournal("{").isEmpty,
+                     "the journal of switched off apps survives a round trip")
     }
 
     private static func geometry(_ suite: TestSuite) {
