@@ -51,7 +51,6 @@ final class ForkMenuCurtain: NSObject {
     /// Bumped by every change of intent: work started for an older one is dropped.
     private var generation = 0
     private var settings = Settings()
-    private var clock: CGRect?
     /// The list macOS holds now, so a launch that changes nothing asks nothing.
     private var allowedNow: [String]?
     private var replayingClock = false
@@ -152,7 +151,6 @@ final class ForkMenuCurtain: NSObject {
         capture = nil
         popover?.close()
         popover = nil
-        clock = nil
         replayingClock = false
         if let item { NSStatusBar.system.removeStatusItem(item) }
         item = nil
@@ -275,7 +273,6 @@ final class ForkMenuCurtain: NSObject {
         let own = ownBundle
         ForkMenuCurtainInventory.snapshot { [weak self] snapshot in
             guard let self, self.generation == current, self.wantsHidden, self.item != nil else { return }
-            self.clock = snapshot.clock
             let read = ForkMenuCurtainLayout.sides(of: snapshot.items, toggle: geometry.frame,
                                                    display: geometry.display, own: own)
             let sides = ForkMenuCurtainLayout.remembering(read, over: self.sides)
@@ -404,29 +401,24 @@ final class ForkMenuCurtain: NSObject {
     /// under the allow-list, so Curtain lifts it, replays the click and
     /// hides again. On an empty spot of the menu bar, if asked: toggles.
     private func clickedElsewhere(_ event: NSEvent) {
-        guard item != nil, !replayingClock, let point = event.cgEvent?.location else { return }
-        if assertion != nil, ForkMenuCurtainLayout.hits(point, clock) {
-            // The frame read before hiding is only a first sort: the clock may
-            // have grown, or a full screen app may be under the pointer.
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let onClock = ForkMenuCurtainInventory.isClock(at: point)
-                DispatchQueue.main.async {
-                    guard let self, onClock, self.item != nil, self.assertion != nil, !self.replayingClock else { return }
-                    self.replayClock(at: point)
-                }
-            }
-            return
-        }
-        guard settings.emptyClick, AXIsProcessTrusted(),
+        guard item != nil, !replayingClock, AXIsProcessTrusted(), let point = event.cgEvent?.location,
               let (display, barHeight) = ForkMenuCurtainScreen.display(containing: point),
               ForkMenuCurtainLayout.isInMenuBar(point, display: display, barHeight: barHeight) else { return }
+        let hidden = assertion != nil
+        guard hidden || settings.emptyClick else { return }
         let current = generation
+        // What is under the click, asked off the main thread: the clock (macOS
+        // names it), an empty spot (the bar itself), or anything else.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let role = ForkMenuCurtainInventory.role(at: point)
+            let hit = ForkMenuCurtainInventory.hit(at: point)
             DispatchQueue.main.async {
-                guard let self, self.item != nil, self.generation == current,
-                      ForkMenuCurtainLayout.isEmptySpot(role: role) else { return }
-                self.setHidden(!self.wantsHidden, byPerson: true)
+                guard let self, self.item != nil, !self.replayingClock else { return }
+                if hit.isClock {
+                    if self.assertion != nil { self.replayClock(at: point) }
+                } else if self.settings.emptyClick, self.generation == current,
+                          ForkMenuCurtainLayout.isEmptySpot(role: hit.role) {
+                    self.setHidden(!self.wantsHidden, byPerson: true)
+                }
             }
         }
     }

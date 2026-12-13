@@ -167,13 +167,6 @@ enum ForkMenuCurtainLayout {
             && point.y >= display.minY && point.y < display.minY + barHeight
     }
 
-    /// Whether a click (top-left origin) lands on a menu bar item, here the
-    /// clock, allowing the item's own padding.
-    static func hits(_ point: CGPoint, _ frame: CGRect?) -> Bool {
-        guard let frame, frame.width > 0 else { return false }
-        return frame.insetBy(dx: -2, dy: -4).contains(point)
-    }
-
     /// The role Accessibility reports at an empty spot of the menu bar: the
     /// bar itself, not one of its menus or icons.
     static func isEmptySpot(role: String?) -> Bool {

@@ -58,12 +58,6 @@ enum ForkMenuCurtainTests {
                         && !ForkMenuCurtainLayout.isInMenuBar(CGPoint(x: 900, y: 40), display: display, barHeight: 33)
                         && !ForkMenuCurtainLayout.isInMenuBar(CGPoint(x: 1600, y: 10), display: display, barHeight: 33),
                      "only the menu bar's band of the display counts")
-        let clock = CGRect(x: 1400, y: 4, width: 100, height: 24)
-        suite.expect(ForkMenuCurtainLayout.hits(CGPoint(x: 1450, y: 10), clock)
-                        && ForkMenuCurtainLayout.hits(CGPoint(x: 1399, y: 1), clock)
-                        && !ForkMenuCurtainLayout.hits(CGPoint(x: 1300, y: 10), clock)
-                        && !ForkMenuCurtainLayout.hits(CGPoint(x: 1450, y: 10), nil),
-                     "a click on the clock, its padding included, is told apart; no clock known, no replay")
         suite.expect(ForkMenuCurtainLayout.isEmptySpot(role: "AXMenuBar")
                         && !ForkMenuCurtainLayout.isEmptySpot(role: "AXMenuBarItem")
                         && !ForkMenuCurtainLayout.isEmptySpot(role: nil),

@@ -5,15 +5,12 @@ import AppKit
 import ApplicationServices
 
 /// Where the other apps' menu bar icons are, read over Accessibility (each
-/// app's extras menu bar), and the clock's frame. Geometry only: never reads
-/// titles nor presses anything. Positions are right only while nothing is
+/// app's extras menu bar), and what lies under a click. Geometry only: never
+/// reads titles nor presses anything. Positions are right only while nothing is
 /// hidden, so Curtain reads them just before it hides.
 enum ForkMenuCurtainInventory {
     struct Snapshot {
         var items: [ForkMenuCurtainItem] = []
-        /// macOS's clock, which the allow-list stops from opening
-        /// Notification Center: Curtain replays a click on it.
-        var clock: CGRect?
     }
 
     private static let shortTimeout: Float = 0.1
@@ -47,45 +44,22 @@ enum ForkMenuCurtainInventory {
             for index in reads.indices where reads[index] == nil {
                 reads[index] = items(of: apps[index], timeout: longTimeout)
             }
-            var snapshot = Snapshot(items: reads.compactMap { $0 }.flatMap { $0 })
-            snapshot.clock = clockFrame()
+            let snapshot = Snapshot(items: reads.compactMap { $0 }.flatMap { $0 })
             DispatchQueue.main.async { completion(snapshot) }
         }
     }
 
-    /// The clock's frame, read off the main thread.
-    static func clockFrame() -> CGRect? {
-        for agent in NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent") {
-            let app = AXUIElementCreateApplication(agent.processIdentifier)
-            AXUIElementSetMessagingTimeout(app, longTimeout)
-            for child in extras(app) ?? [] where string(child, kAXIdentifierAttribute) == clockIdentifier {
-                return frame(child)
-            }
-        }
-        return nil
-    }
-
-    /// The role at a point of the screen (top-left origin), to tell an empty
-    /// spot of the menu bar from a menu or an icon. Off the main thread.
-    static func role(at point: CGPoint) -> String? {
+    /// What is at a point of the screen (top-left origin): its role, to tell
+    /// an empty spot of the menu bar from a menu or an icon, and whether it is
+    /// the clock. Off the main thread.
+    static func hit(at point: CGPoint) -> (role: String?, isClock: Bool) {
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, shortTimeout)
         var hit: AXUIElement?
         guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
-              let hit else { return nil }
+              let hit else { return (nil, false) }
         AXUIElementSetMessagingTimeout(hit, shortTimeout)
-        return string(hit, kAXRoleAttribute)
-    }
-
-    /// Whether the clock is under a point (top-left origin). Off the main thread.
-    static func isClock(at point: CGPoint) -> Bool {
-        let system = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(system, shortTimeout)
-        var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
-              let hit else { return false }
-        AXUIElementSetMessagingTimeout(hit, shortTimeout)
-        return string(hit, kAXIdentifierAttribute) == clockIdentifier
+        return (string(hit, kAXRoleAttribute), string(hit, kAXIdentifierAttribute) == clockIdentifier)
     }
 
     /// nil when the app did not answer in time.
