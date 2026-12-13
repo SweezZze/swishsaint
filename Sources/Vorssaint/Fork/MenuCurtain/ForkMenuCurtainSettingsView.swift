@@ -44,10 +44,14 @@ struct ForkMenuCurtainSettingsView: View {
                 HStack {
                     Button(text.checkAccess) { access = ForkMenuCurtainAppList.access() }
                     Button(text.requestAgain) {
-                        ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt)
+                        let request = ForkMenuCurtainAppList.requestAccess(message: text.panelMessage,
+                                                                           prompt: text.panelPrompt)
                         access = ForkMenuCurtainAppList.access()
+                        if request == .needsRelaunch { ForkMenuCurtain.offerRelaunch(text) }
                     }
                     if access != .full {
+                        // A file picked earlier only counts once the app starts again.
+                        Button(text.relaunchApp) { appDelegate()?.relaunchApp() }
                         Button(text.fullDiskButton) { ForkMenuCurtainAppList.openFullDiskAccess() }
                     }
                 }

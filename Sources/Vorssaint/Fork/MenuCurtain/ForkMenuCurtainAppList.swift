@@ -28,10 +28,20 @@ enum ForkMenuCurtainAppList {
         } ?? .none
     }
 
-    /// Asks the person to pick the file, and keeps the choice. True when the
-    /// list can then be changed.
+    /// What came of the open panel.
+    enum Request: Equatable {
+        /// The list takes changes now.
+        case granted
+        /// The file was picked, but macOS only applies it once this app
+        /// starts again (measured on macOS 27.0 with an app never let in).
+        case needsRelaunch
+        /// Cancelled, or another file picked.
+        case cancelled
+    }
+
+    /// Asks the person to pick the file, and keeps the choice.
     @discardableResult
-    static func requestAccess(message: String, prompt: String) -> Bool {
+    static func requestAccess(message: String, prompt: String) -> Request {
         let panel = NSOpenPanel()
         panel.message = message
         panel.prompt = prompt
@@ -42,12 +52,13 @@ enum ForkMenuCurtainAppList {
         panel.showsHiddenFiles = true
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url,
-              url.standardizedFileURL.path == fileURL.standardizedFileURL.path else { return false }
+              url.standardizedFileURL.path == fileURL.standardizedFileURL.path else { return .cancelled }
         if let bookmark = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil,
                                                 relativeTo: nil) {
             UserDefaults.standard.set(bookmark, forKey: ForkDefaultsKey.menuCurtainAppListBookmark)
         }
-        return withAccess(url) { readList() != nil && canWrite() } ?? false
+        let full = withAccess(url) { readList() != nil && canWrite() } ?? false
+        return full ? .granted : .needsRelaunch
     }
 
     /// Opens System Settings at Full Disk Access, the other way macOS opens the list.

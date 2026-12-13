@@ -46,6 +46,11 @@ struct ForkMenuCurtainStrings {
     let requestAgain: String
     let fullDiskButton: String
     let fullDiskHint: String
+    let relaunchTitle: String
+    let relaunchBody: String
+    let relaunchNow: String
+    let relaunchLater: String
+    let relaunchApp: String
 
     static func strings(_ language: AppLanguage) -> ForkMenuCurtainStrings {
         switch language {
@@ -116,7 +121,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Check Access",
         requestAgain: "Ask for Access Again…",
         fullDiskButton: "Open Full Disk Access…",
-        fullDiskHint: "If access stays incomplete after picking the file, turn on this app in System Settings › Privacy & Security › Full Disk Access, then quit and reopen it.")
+        fullDiskHint: "If access stays incomplete after picking the file, turn on this app in System Settings › Privacy & Security › Full Disk Access, then quit and reopen it.",
+        relaunchTitle: "One more step",
+        relaunchBody: "Access given. macOS only applies it the next time the app starts: relaunch it so Curtain can hide icons.",
+        relaunchNow: "Relaunch Now",
+        relaunchLater: "Later",
+        relaunchApp: "Relaunch the App")
 
     static let ptBR = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -157,7 +167,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Verificar acesso",
         requestAgain: "Pedir acesso de novo…",
         fullDiskButton: "Abrir Acesso Total ao Disco…",
-        fullDiskHint: "Se o acesso continuar incompleto depois de escolher o arquivo, ative este app em Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco, depois encerre e abra o app de novo.")
+        fullDiskHint: "Se o acesso continuar incompleto depois de escolher o arquivo, ative este app em Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco, depois encerre e abra o app de novo.",
+        relaunchTitle: "Mais um passo",
+        relaunchBody: "Acesso concedido. O macOS só o aplica na próxima vez que o app abrir: reinicie-o para que a Cortina possa ocultar ícones.",
+        relaunchNow: "Reiniciar agora",
+        relaunchLater: "Mais tarde",
+        relaunchApp: "Reiniciar o app")
 
     static let tr = ForkMenuCurtainStrings(
         title: "Perde",
@@ -198,7 +213,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Erişimi Denetle",
         requestAgain: "Erişimi Yeniden İste…",
         fullDiskButton: "Tam Disk Erişimi’ni Aç…",
-        fullDiskHint: "Dosyayı seçtikten sonra erişim eksik kalırsa bu uygulamayı Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi’nde aç, sonra uygulamadan çıkıp yeniden aç.")
+        fullDiskHint: "Dosyayı seçtikten sonra erişim eksik kalırsa bu uygulamayı Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi’nde aç, sonra uygulamadan çıkıp yeniden aç.",
+        relaunchTitle: "Bir adım daha",
+        relaunchBody: "Erişim verildi. macOS bunu ancak uygulama bir sonraki açılışında uygular: Perde’nin simgeleri gizleyebilmesi için uygulamayı yeniden başlat.",
+        relaunchNow: "Şimdi Yeniden Başlat",
+        relaunchLater: "Sonra",
+        relaunchApp: "Uygulamayı Yeniden Başlat")
 
     static let ru = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -239,7 +259,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Проверить доступ",
         requestAgain: "Запросить доступ снова…",
         fullDiskButton: "Открыть «Доступ к диску»…",
-        fullDiskHint: "Если после выбора файла доступ остался неполным, включите это приложение в Системных настройках › Конфиденциальность и безопасность › Доступ к диску, затем закройте и снова откройте его.")
+        fullDiskHint: "Если после выбора файла доступ остался неполным, включите это приложение в Системных настройках › Конфиденциальность и безопасность › Доступ к диску, затем закройте и снова откройте его.",
+        relaunchTitle: "Ещё один шаг",
+        relaunchBody: "Доступ дан. macOS применит его только при следующем запуске приложения: перезапустите его, чтобы Шторка могла скрывать значки.",
+        relaunchNow: "Перезапустить",
+        relaunchLater: "Позже",
+        relaunchApp: "Перезапустить приложение")
 
     static let es = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -280,7 +305,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Comprobar acceso",
         requestAgain: "Volver a pedir acceso…",
         fullDiskButton: "Abrir Acceso total al disco…",
-        fullDiskHint: "Si el acceso sigue incompleto después de elegir el archivo, activa esta app en Ajustes del Sistema › Privacidad y seguridad › Acceso total al disco, y luego ciérrala y vuelve a abrirla.")
+        fullDiskHint: "Si el acceso sigue incompleto después de elegir el archivo, activa esta app en Ajustes del Sistema › Privacidad y seguridad › Acceso total al disco, y luego ciérrala y vuelve a abrirla.",
+        relaunchTitle: "Un paso más",
+        relaunchBody: "Acceso concedido. macOS solo lo aplica la próxima vez que se abre la app: reiníciala para que Cortina pueda ocultar iconos.",
+        relaunchNow: "Reiniciar ahora",
+        relaunchLater: "Más tarde",
+        relaunchApp: "Reiniciar la app")
 
     static let sk = ForkMenuCurtainStrings(
         title: "Opona",
@@ -321,7 +351,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Overiť prístup",
         requestAgain: "Znova požiadať o prístup…",
         fullDiskButton: "Otvoriť Úplný prístup k disku…",
-        fullDiskHint: "Ak prístup po výbere súboru zostane neúplný, zapni túto appku v Systémových nastaveniach › Súkromie a bezpečnosť › Úplný prístup k disku, potom ju ukonči a znova otvor.")
+        fullDiskHint: "Ak prístup po výbere súboru zostane neúplný, zapni túto appku v Systémových nastaveniach › Súkromie a bezpečnosť › Úplný prístup k disku, potom ju ukonči a znova otvor.",
+        relaunchTitle: "Ešte jeden krok",
+        relaunchBody: "Prístup daný. macOS ho použije až pri ďalšom spustení appky: reštartuj ju, aby Opona mohla skrývať ikony.",
+        relaunchNow: "Reštartovať teraz",
+        relaunchLater: "Neskôr",
+        relaunchApp: "Reštartovať appku")
 
     static let de = ForkMenuCurtainStrings(
         title: "Vorhang",
@@ -362,7 +397,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Zugriff prüfen",
         requestAgain: "Zugriff erneut anfordern …",
         fullDiskButton: "Festplattenvollzugriff öffnen …",
-        fullDiskHint: "Bleibt der Zugriff nach der Dateiauswahl unvollständig, aktiviere diese App unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, beende sie und öffne sie erneut.")
+        fullDiskHint: "Bleibt der Zugriff nach der Dateiauswahl unvollständig, aktiviere diese App unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, beende sie und öffne sie erneut.",
+        relaunchTitle: "Noch ein Schritt",
+        relaunchBody: "Zugriff gegeben. macOS wendet ihn erst beim nächsten Start der App an: Starte sie neu, damit der Vorhang Symbole ausblenden kann.",
+        relaunchNow: "Jetzt neu starten",
+        relaunchLater: "Später",
+        relaunchApp: "App neu starten")
 
     static let fr = ForkMenuCurtainStrings(
         title: "Rideau",
@@ -403,7 +443,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Vérifier l’accès",
         requestAgain: "Redemander l’accès…",
         fullDiskButton: "Ouvrir Accès complet au disque…",
-        fullDiskHint: "Si l’accès reste incomplet après le choix du fichier, active cette app dans Réglages Système › Confidentialité et sécurité › Accès complet au disque, puis quitte-la et rouvre-la.")
+        fullDiskHint: "Si l’accès reste incomplet après le choix du fichier, active cette app dans Réglages Système › Confidentialité et sécurité › Accès complet au disque, puis quitte-la et rouvre-la.",
+        relaunchTitle: "Encore une étape",
+        relaunchBody: "Accès donné. macOS ne l’applique qu’au prochain lancement de l’app\u{00A0}: relance-la pour que le Rideau puisse cacher les icônes.",
+        relaunchNow: "Relancer maintenant",
+        relaunchLater: "Plus tard",
+        relaunchApp: "Relancer l’app")
 
     static let it = ForkMenuCurtainStrings(
         title: "Tendina",
@@ -444,7 +489,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Verifica accesso",
         requestAgain: "Richiedi di nuovo l’accesso…",
         fullDiskButton: "Apri Accesso completo al disco…",
-        fullDiskHint: "Se l’accesso resta incompleto dopo aver scelto il file, attiva questa app in Impostazioni di Sistema › Privacy e sicurezza › Accesso completo al disco, poi chiudila e riaprila.")
+        fullDiskHint: "Se l’accesso resta incompleto dopo aver scelto il file, attiva questa app in Impostazioni di Sistema › Privacy e sicurezza › Accesso completo al disco, poi chiudila e riaprila.",
+        relaunchTitle: "Ancora un passaggio",
+        relaunchBody: "Accesso dato. macOS lo applica solo al prossimo avvio dell’app: riavviala perché Tendina possa nascondere le icone.",
+        relaunchNow: "Riavvia ora",
+        relaunchLater: "Più tardi",
+        relaunchApp: "Riavvia l’app")
 
     static let ja = ForkMenuCurtainStrings(
         title: "カーテン",
@@ -485,7 +535,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "アクセスを確認",
         requestAgain: "もう一度アクセスを求める…",
         fullDiskButton: "フルディスクアクセスを開く…",
-        fullDiskHint: "ファイルを選んでもアクセスが不完全なままの場合は、「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」でこのアプリをオンにし、終了してから開き直してください。")
+        fullDiskHint: "ファイルを選んでもアクセスが不完全なままの場合は、「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」でこのアプリをオンにし、終了してから開き直してください。",
+        relaunchTitle: "あと1ステップ",
+        relaunchBody: "アクセスを許可しました。macOSが適用するのはアプリの次回起動時だけです。カーテンがアイコンを隠せるように、アプリを再起動してください。",
+        relaunchNow: "今すぐ再起動",
+        relaunchLater: "後で",
+        relaunchApp: "アプリを再起動")
 
     static let ko = ForkMenuCurtainStrings(
         title: "커튼",
@@ -526,7 +581,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "접근 확인",
         requestAgain: "접근 다시 요청…",
         fullDiskButton: "전체 디스크 접근 권한 열기…",
-        fullDiskHint: "파일을 선택한 뒤에도 접근이 불완전하면 시스템 설정 › 개인정보 보호 및 보안 › 전체 디스크 접근 권한에서 이 앱을 켠 다음, 앱을 종료하고 다시 여세요.")
+        fullDiskHint: "파일을 선택한 뒤에도 접근이 불완전하면 시스템 설정 › 개인정보 보호 및 보안 › 전체 디스크 접근 권한에서 이 앱을 켠 다음, 앱을 종료하고 다시 여세요.",
+        relaunchTitle: "한 단계 더",
+        relaunchBody: "접근이 허용되었습니다. macOS는 앱을 다음에 실행할 때만 이를 적용합니다. 커튼이 아이콘을 숨길 수 있도록 앱을 다시 시작하세요.",
+        relaunchNow: "지금 다시 시작",
+        relaunchLater: "나중에",
+        relaunchApp: "앱 다시 시작")
 
     static let uk = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -567,7 +627,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "Перевірити доступ",
         requestAgain: "Запросити доступ знову…",
         fullDiskButton: "Відкрити «Повний доступ до диска»…",
-        fullDiskHint: "Якщо після вибору файлу доступ лишився неповним, увімкніть цю програму в Системних параметрах › Приватність і безпека › Повний доступ до диска, а потім закрийте й знову відкрийте її.")
+        fullDiskHint: "Якщо після вибору файлу доступ лишився неповним, увімкніть цю програму в Системних параметрах › Приватність і безпека › Повний доступ до диска, а потім закрийте й знову відкрийте її.",
+        relaunchTitle: "Ще один крок",
+        relaunchBody: "Доступ надано. macOS застосує його лише під час наступного запуску програми: перезапустіть її, щоб Шторка могла ховати значки.",
+        relaunchNow: "Перезапустити",
+        relaunchLater: "Пізніше",
+        relaunchApp: "Перезапустити програму")
 
     static let zhHans = ForkMenuCurtainStrings(
         title: "幕帘",
@@ -608,7 +673,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "检查访问权限",
         requestAgain: "重新请求访问权限…",
         fullDiskButton: "打开“完全磁盘访问权限”…",
-        fullDiskHint: "如果选择文件后访问仍不完整，请在“系统设置”›“隐私与安全性”›“完全磁盘访问权限”中打开此 App，然后退出并重新打开它。")
+        fullDiskHint: "如果选择文件后访问仍不完整，请在“系统设置”›“隐私与安全性”›“完全磁盘访问权限”中打开此 App，然后退出并重新打开它。",
+        relaunchTitle: "还差一步",
+        relaunchBody: "已授予访问权限。macOS 只会在 App 下次启动时应用它：请重新启动 App，以便幕帘隐藏图标。",
+        relaunchNow: "立即重新启动",
+        relaunchLater: "稍后",
+        relaunchApp: "重新启动 App")
 
     static let zhTW = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -649,7 +719,12 @@ extension ForkMenuCurtainStrings {
         checkAccess: "檢查取用權限",
         requestAgain: "重新要求取用權限⋯",
         fullDiskButton: "打開「完整磁碟取用權」⋯",
-        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。")
+        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。",
+        relaunchTitle: "還差一步",
+        relaunchBody: "已授予取用權限。macOS 只會在 App 下次啟動時套用：請重新啟動 App，讓簾幕可以隱藏圖像。",
+        relaunchNow: "立即重新啟動",
+        relaunchLater: "稍後",
+        relaunchApp: "重新啟動 App")
 
     static let zhHK = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -690,5 +765,10 @@ extension ForkMenuCurtainStrings {
         checkAccess: "檢查取用權限",
         requestAgain: "重新要求取用權限⋯",
         fullDiskButton: "打開「完整磁碟取用權」⋯",
-        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。")
+        fullDiskHint: "若選擇檔案後取用權仍不完整，請在「系統設定」›「隱私權與安全性」›「完整磁碟取用權」中開啟此 App，然後結束並重新打開它。",
+        relaunchTitle: "還差一步",
+        relaunchBody: "已授予取用權限。macOS 只會在 App 下次啟動時套用：請重新啟動 App，讓簾幕可以隱藏圖像。",
+        relaunchNow: "立即重新啟動",
+        relaunchLater: "稍後",
+        relaunchApp: "重新啟動 App")
 }

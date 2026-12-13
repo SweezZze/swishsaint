@@ -58,6 +58,8 @@ final class ForkMenuCurtain: NSObject {
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var accessibilityObserver: AnyCancellable?
     private var popover: NSPopover?
+    /// The relaunch window was just shown: it said what to do, no bubble on top.
+    private var relaunchOffered = false
 
     private var text: ForkMenuCurtainStrings { ForkMenuCurtainStrings.strings(L10n.shared.language) }
     private var ownBundle: String? { Bundle.main.bundleIdentifier }
@@ -106,8 +108,9 @@ final class ForkMenuCurtain: NSObject {
             // Just switched on without the list: ask now, not at the first click.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 guard let self, self.item != nil, ForkMenuCurtainAppList.access() != .full else { return }
+                self.relaunchOffered = false
                 if !self.askAccess() {
-                    self.explain(self.text.needsWrite)
+                    if !self.relaunchOffered { self.explain(self.text.needsWrite) }
                 } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
                     UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
                     self.explain(self.text.firstHint)
@@ -275,8 +278,9 @@ final class ForkMenuCurtain: NSObject {
         }
         // A click on the icon without the list asks for it right away. The
         // write itself is tried below: a list that reads may still refuse it.
+        relaunchOffered = false
         guard ForkMenuCurtainAppList.read() != nil || (explaining && askAccess()) else {
-            fail(explaining ? text.needsAccess : nil)
+            fail(explaining && !relaunchOffered ? text.needsAccess : nil)
             return
         }
         guard let geometry = toggleGeometry() else {
@@ -311,16 +315,39 @@ final class ForkMenuCurtain: NSObject {
             guard let changed = ForkMenuCurtainAppList.setAllowed(false, for: wanted)
                     ?? (explaining && self.askAccess() ? ForkMenuCurtainAppList.setAllowed(false, for: wanted) : nil)
             else {
-                self.fail(explaining ? self.text.needsWrite : nil)
+                self.fail(explaining && !self.relaunchOffered ? self.text.needsWrite : nil)
                 return
             }
             self.switchedOff.formUnion(changed)
         }
     }
 
-    /// The open panel for Control Center's app list. True once changes go through.
+    /// The open panel for Control Center's app list. True once changes go
+    /// through; when macOS waits for a relaunch, offers it.
     private func askAccess() -> Bool {
-        ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt)
+        switch ForkMenuCurtainAppList.requestAccess(message: text.panelMessage, prompt: text.panelPrompt) {
+        case .granted:
+            return true
+        case .needsRelaunch:
+            relaunchOffered = true
+            Self.offerRelaunch(text)
+            return false
+        case .cancelled:
+            return false
+        }
+    }
+
+    /// macOS applies the picked file at the next launch only: says so, and relaunches if asked.
+    static func offerRelaunch(_ text: ForkMenuCurtainStrings) {
+        let alert = NSAlert()
+        alert.messageText = text.relaunchTitle
+        alert.informativeText = text.relaunchBody
+        alert.addButton(withTitle: text.relaunchNow)
+        alert.addButton(withTitle: text.relaunchLater)
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            appDelegate()?.relaunchApp()
+        }
     }
 
     /// Switches back on every app Curtain switched off.
