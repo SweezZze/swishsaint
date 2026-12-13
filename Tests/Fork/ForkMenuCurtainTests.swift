@@ -67,6 +67,10 @@ enum ForkMenuCurtainTests {
                         && ForkMenuCurtainTrackedList.trackedID(for: "x.app", among: tracked) == "x.app"
                         && ForkMenuCurtainTrackedList.trackedID(for: "x.application", among: tracked) == nil,
                      "a helper is named by the closest app it belongs to, never by a mere common start")
+        suite.expect(ForkMenuCurtainAccess(canRead: true, canWrite: true) == .full
+                        && ForkMenuCurtainAccess(canRead: true, canWrite: false) == .readOnly
+                        && ForkMenuCurtainAccess(canRead: false, canWrite: true) == .none,
+                     "a list that reads but refuses changes is never shown as full access")
         suite.expect(ForkMenuCurtainTrackedList.decodeJournal(ForkMenuCurtainTrackedList.encodeJournal(["b", "a"]))
                         == ["a", "b"] && ForkMenuCurtainTrackedList.decodeJournal("{").isEmpty,
                      "the journal of switched off apps survives a round trip")

@@ -170,6 +170,20 @@ enum ForkMenuCurtainLayout {
     }
 }
 
+/// How far macOS lets Curtain into Control Center's app list.
+enum ForkMenuCurtainAccess: Equatable {
+    /// The list cannot be read.
+    case none
+    /// The list reads, but macOS refuses changes: nothing can hide yet.
+    case readOnly
+    /// The list reads and takes changes.
+    case full
+
+    init(canRead: Bool, canWrite: Bool) {
+        self = !canRead ? .none : (canWrite ? .full : .readOnly)
+    }
+}
+
 /// Control Center's app list, the switches of System Settings › Menu Bar: an
 /// array of records `{location: {bundle: {_0: id}}, isAllowed: Bool, …}`,
 /// stored as a binary property list inside the `trackedApplications` value.
