@@ -29,6 +29,14 @@ enum ForkDefaultsKey {
     /// The preview stands in for the pointer instead of the screen's center.
     static let previewAtPointer = "fork.gestures.previewAtPointer"
     static let previewSizeStep = "fork.gestures.previewSizeStep"
+    /// Two fingers sliding up or down a side band of the trackpad: on/off,
+    /// what each side changes (`ForkTrackpadEdgeAction`), the band's width
+    /// (`ForkTrackpadEdgeBand`) and the speed (`ForkTrackpadEdgeSpeed`).
+    static let edgeSlidersEnabled = "fork.gestures.edgeSliders"
+    static let edgeLeftAction = "fork.gestures.edgeLeft"
+    static let edgeRightAction = "fork.gestures.edgeRight"
+    static let edgeBand = "fork.gestures.edgeBand"
+    static let edgeSpeed = "fork.gestures.edgeSpeed"
     /// Dictation: the key held to speak (`ForkDictationTrigger`), the
     /// language (empty: the person's own) and the start and end sounds.
     static let dictationEnabled = "fork.dictation.enabled"
@@ -205,6 +213,11 @@ enum ForkDefaults {
         ForkDefaultsKey.hapticsEnabled: true,
         ForkDefaultsKey.previewAtPointer: false,
         ForkDefaultsKey.previewSizeStep: ForkTrackpadTuning.previewSize.defaultStep,
+        ForkDefaultsKey.edgeSlidersEnabled: false,
+        ForkDefaultsKey.edgeLeftAction: ForkTrackpadEdgeAction.brightness.rawValue,
+        ForkDefaultsKey.edgeRightAction: ForkTrackpadEdgeAction.volume.rawValue,
+        ForkDefaultsKey.edgeBand: ForkTrackpadEdgeBand.medium.rawValue,
+        ForkDefaultsKey.edgeSpeed: ForkTrackpadEdgeSpeed.normal.rawValue,
         ForkDefaultsKey.dictationEnabled: false,
         ForkDefaultsKey.dictationTrigger: ForkDictationTrigger.fallback.rawValue,
         ForkDefaultsKey.dictationLocale: "",

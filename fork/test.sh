@@ -42,6 +42,8 @@ FORK_SOURCES=(
     Sources/Vorssaint/Fork/Dictation/Cohere/ForkCohereMel.swift
     Sources/Vorssaint/Fork/Dictation/Cohere/ForkCohereTokenizer.swift
     Sources/Vorssaint/Fork/Gestures/ForkLayoutComplement.swift
+    Sources/Vorssaint/Fork/Gestures/ForkTrackpadEdgeSliderStrings.swift
+    Sources/Vorssaint/Fork/Gestures/ForkTrackpadEdgeSliderSupport.swift
     Sources/Vorssaint/Fork/Gestures/ForkLinkedResizeSupport.swift
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadDiagnosticsSupport.swift
     Sources/Vorssaint/Fork/Gestures/ForkTrackpadGestureGroups.swift

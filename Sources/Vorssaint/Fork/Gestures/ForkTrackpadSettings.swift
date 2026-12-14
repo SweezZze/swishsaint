@@ -86,6 +86,7 @@ struct ForkTrackpadSettingsSections: View {
                 groupSection(group, entries: entries)
             }
             linkedSection
+            ForkTrackpadEdgeSliderSection()
             duringSection
             advancedSection
         }
