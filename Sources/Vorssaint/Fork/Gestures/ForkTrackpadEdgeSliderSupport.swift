@@ -64,7 +64,8 @@ struct ForkTrackpadEdgeTouch: Equatable {
 /// two fingers land: in a band it belongs to this slider until every finger
 /// lifts (the page under the pointer does not scroll meanwhile), anywhere
 /// else it is left alone entirely. A third finger, or a slide sideways
-/// before any up or down, gives the gesture up.
+/// before any up or down, gives the gesture up; a palm or the other hand
+/// resting far away does not.
 struct ForkTrackpadEdgeSlider: Equatable {
     struct Configuration: Equatable {
         var band = ForkTrackpadEdgeBand.medium.share
@@ -120,29 +121,20 @@ struct ForkTrackpadEdgeSlider: Equatable {
             phase = .idle
             return nil
         }
-        guard touches.count == 2 else {
-            // One finger left, or a third one came: whatever this was ends here.
-            switch phase {
-            case .armed, .sliding: phase = .given
-            case .idle: phase = touches.count > 2 ? .ignored : .idle
-            case .ignored, .given: break
-            }
-            return nil
-        }
-        let ids = Set(touches.map(\.id))
-        let center = Point(x: (touches[0].x + touches[1].x) / 2, y: (touches[0].y + touches[1].y) / 2)
         switch phase {
         case .idle:
-            guard let side = side(of: center.x), configuration.action(side) != .none else {
+            guard touches.count >= 2 else { return nil }
+            guard let pair = Self.pair(in: touches),
+                  let side = side(of: pair.center.x), configuration.action(side) != .none else {
                 phase = .ignored
                 return nil
             }
-            phase = .armed(side, ids: ids, start: center)
+            phase = .armed(side, ids: pair.ids, start: pair.center)
             return nil
         case .ignored, .given:
             return nil
-        case let .armed(side, armedIDs, start):
-            guard armedIDs == ids else {
+        case let .armed(side, ids, start):
+            guard let center = Self.center(of: ids, in: touches) else {
                 phase = .given
                 return nil
             }
@@ -154,8 +146,8 @@ struct ForkTrackpadEdgeSlider: Equatable {
                 phase = .given
             }
             return nil
-        case let .sliding(side, slidingIDs, lastY):
-            guard slidingIDs == ids else {
+        case let .sliding(side, ids, lastY):
+            guard let center = Self.center(of: ids, in: touches) else {
                 phase = .given
                 return nil
             }
@@ -164,6 +156,39 @@ struct ForkTrackpadEdgeSlider: Equatable {
             guard delta != 0, delta.isFinite else { return nil }
             return Adjustment(action: configuration.action(side), delta: delta)
         }
+    }
+
+    /// Two fingers of one hand are never this far apart.
+    static let pairSpan = 0.45
+    /// A touch at least this far from the pair is the other hand or a palm
+    /// resting on the pad, not a third finger: it is left out.
+    static let strayDistance = 0.35
+
+    /// The one pair of fingers on the pad, every other touch being a stray.
+    static func pair(in touches: [ForkTrackpadEdgeTouch]) -> (ids: Set<Int32>, center: Point)? {
+        var found: (ids: Set<Int32>, center: Point)?
+        for first in touches.indices {
+            for second in touches.indices where second > first {
+                let a = touches[first], b = touches[second]
+                guard hypot(a.x - b.x, a.y - b.y) <= pairSpan else { continue }
+                let ids: Set<Int32> = [a.id, b.id]
+                guard let center = center(of: ids, in: touches) else { continue }
+                // Two pairs would be two hands: nothing to decide from.
+                guard found == nil else { return nil }
+                found = (ids, center)
+            }
+        }
+        return found
+    }
+
+    /// Where the fingers `ids` are, nil when one of them lifted or another
+    /// finger joined them.
+    static func center(of ids: Set<Int32>, in touches: [ForkTrackpadEdgeTouch]) -> Point? {
+        let held = touches.filter { ids.contains($0.id) }
+        guard held.count == 2, ids.count == 2 else { return nil }
+        let center = Point(x: (held[0].x + held[1].x) / 2, y: (held[0].y + held[1].y) / 2)
+        let joined = touches.contains { !ids.contains($0.id) && hypot($0.x - center.x, $0.y - center.y) < strayDistance }
+        return joined ? nil : center
     }
 
     private func side(of x: Double) -> Side? {

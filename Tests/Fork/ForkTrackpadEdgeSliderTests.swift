@@ -8,6 +8,8 @@ enum ForkTrackpadEdgeSliderTests {
         sliding(suite)
         leftAlone(suite)
         givenUp(suite)
+        strays(suite)
+        recordedSlides(suite)
         stepper(suite)
         settings(suite)
         strings(suite)
@@ -93,6 +95,62 @@ enum ForkTrackpadEdgeSliderTests {
         var resting = ForkTrackpadEdgeSlider()
         let still = run(&resting, [pair(0.1, 0.4), pair(0.1, 0.42), pair(0.11, 0.41)])
         suite.expect(still.isEmpty, "fingers resting within the dead zone change nothing")
+    }
+
+    /// Seen on a real pad: the palm of the other hand rests in a far corner.
+    private static func strays(_ suite: TestSuite) {
+        let palm = ForkTrackpadEdgeTouch(id: 40, x: 1.0, y: 0.01)
+        var slider = ForkTrackpadEdgeSlider()
+        let midway = run(&slider, [pair(0.05, 0.4), pair(0.05, 0.45), pair(0.05, 0.5) + [palm],
+                                   pair(0.05, 0.6) + [palm], pair(0.05, 0.7)])
+        suite.expect(abs((midway[.brightness] ?? 0) - 0.25 * slider.configuration.gain) < 1e-9,
+                     "a palm landing far away mid-slide does not cut it")
+
+        var resting = ForkTrackpadEdgeSlider()
+        let fromStart = run(&resting, [pair(0.05, 0.4) + [palm], pair(0.05, 0.5) + [palm], pair(0.05, 0.6) + [palm]])
+        suite.expect(fromStart[.brightness] != nil, "a palm already resting does not stop a slide from starting")
+
+        var third = ForkTrackpadEdgeSlider()
+        let near = ForkTrackpadEdgeTouch(id: 41, x: 0.2, y: 0.5)
+        let joined = run(&third, [pair(0.05, 0.4), pair(0.05, 0.5), pair(0.05, 0.55) + [near], pair(0.05, 0.7) + [near]])
+        suite.expect((joined[.brightness] ?? 0) < 0.1 * third.configuration.gain + 1e-9 && third.capturesScroll,
+                     "a third finger next to the pair ends the slide, the scroll stays held")
+
+        var stacked = ForkTrackpadEdgeSlider()
+        let vertical = [ForkTrackpadEdgeTouch(id: 1, x: 0.02, y: 0.15), ForkTrackpadEdgeTouch(id: 2, x: 0.05, y: 0.37)]
+        _ = stacked.feed(vertical)
+        suite.expect(stacked.capturesScroll, "two fingers one above the other on the edge count as a pair")
+
+        var hands = ForkTrackpadEdgeSlider()
+        _ = hands.feed(pair(0.1, 0.5) + pair(0.9, 0.5, ids: (5, 6)))
+        suite.expect(!hands.capturesScroll, "two hands at once are left alone")
+
+        var swapped = ForkTrackpadEdgeSlider()
+        let order = run(&swapped, [pair(0.05, 0.4), pair(0.05, 0.5), Array(pair(0.05, 0.6).reversed())])
+        suite.expect(abs((order[.brightness] ?? 0) - 0.1 * swapped.configuration.gain) < 1e-9,
+                     "the order the pad lists the fingers in does not matter")
+    }
+
+    /// Frames recorded on a MacBook while sliding (two fingers stacked on
+    /// the left edge, up then down): one direction each way, no jump.
+    private static func recordedSlides(_ suite: TestSuite) {
+        let ys: [(Double, Double)] = [(0.15, 0.37), (0.16, 0.38), (0.17, 0.39), (0.19, 0.41), (0.22, 0.44),
+                                      (0.26, 0.48), (0.31, 0.53), (0.35, 0.57), (0.36, 0.58), (0.33, 0.55),
+                                      (0.27, 0.49), (0.2, 0.42), (0.16, 0.38)]
+        var slider = ForkTrackpadEdgeSlider()
+        var deltas: [Double] = []
+        for (a, b) in ys {
+            let frame = [ForkTrackpadEdgeTouch(id: 9, x: 0.02, y: a), ForkTrackpadEdgeTouch(id: 10, x: 0.05, y: b)]
+            if let change = slider.feed(frame) { deltas.append(change.delta) }
+        }
+        let gain = slider.configuration.gain
+        suite.expect(deltas.allSatisfy { abs($0) <= 0.07 * gain + 1e-9 }, "no frame moves the level more than the fingers moved")
+        suite.expect(abs(deltas.reduce(0, +) - (0.27 - 0.30) * gain) < 1e-9,
+                     "the level follows the fingers from the moment the slide is recognized")
+        var stepper = ForkTrackpadEdgeStepper()
+        var steps = 0
+        for delta in deltas { steps += stepper.steps(for: delta) }
+        suite.expect(abs(steps) <= 2, "up and back down lands near where it started")
     }
 
     private static func stepper(_ suite: TestSuite) {

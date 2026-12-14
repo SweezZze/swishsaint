@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Sweeze
 
 import AppKit
+import AudioToolbox
+import CoreAudio
 import CoreGraphics
 import IOKit
 
@@ -93,6 +95,7 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
         }
         volumeStepper.reset()
         brightnessStepper.reset()
+        soundLevel = nil
     }
 
     // MARK: - Contact frames (multitouch thread)
@@ -110,7 +113,9 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
         guard isRunning else { return }
         switch adjustment.action {
         case .volume:
-            postSteps(volumeStepper.steps(for: adjustment.delta), up: Self.soundUpKey, down: Self.soundDownKey)
+            if !adjustSound(by: adjustment.delta) {
+                postSteps(volumeStepper.steps(for: adjustment.delta), up: Self.soundUpKey, down: Self.soundDownKey)
+            }
         case .brightness:
             if !adjustDisplayUnderPointer(by: adjustment.delta) {
                 postSteps(brightnessStepper.steps(for: adjustment.delta),
@@ -142,14 +147,59 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
     /// none, and the system keys take over.
     private func adjustDisplayUnderPointer(by delta: Double) -> Bool {
         let service = BrightnessService.shared
-        let pointer = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
-        guard let number = screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
-              let display = service.displays.first(where: { $0.id == number.uint32Value }),
+        guard let id = Self.pointerDisplay(),
+              let display = service.displays.first(where: { $0.id == id }),
               display.isActive, display.method != nil, !service.isDisplayPending(display.id)
         else { return false }
         service.setBrightness(display.brightness + delta, for: display.id, showOSD: true)
         return true
+    }
+
+    /// The sound level as this slide left it: read once from the output,
+    /// then followed here, so frames that come faster than the output
+    /// answers never step back. Read again after a pause.
+    private var soundLevel: Double?
+    private var soundTouchedAt = 0.0
+    private let soundQueue = DispatchQueue(label: "fork.gestures.edgeSound", qos: .userInteractive)
+    private var pendingSound: Double?
+
+    /// Sets the output's own level, smoothly and at any pace, with the
+    /// app's level overlay. False when the output has no level of its own
+    /// (some HDMI and USB outputs), and the system keys take over.
+    private func adjustSound(by delta: Double) -> Bool {
+        let now = ProcessInfo.processInfo.systemUptime
+        if soundLevel == nil || now - soundTouchedAt > 0.4 {
+            soundLevel = ForkTrackpadEdgeSound.level()
+        }
+        guard let current = soundLevel else { return false }
+        let level = min(max(current + delta, 0), 1)
+        soundLevel = level
+        soundTouchedAt = now
+        // The write can wait on the device: off the main thread, and a
+        // fast slide folds into the newest level.
+        let schedule = lock.withLock { () -> Bool in
+            defer { pendingSound = level }
+            return pendingSound == nil
+        }
+        if schedule {
+            soundQueue.async { [weak self] in
+                guard let self, let level = lock.withLock({ () -> Double? in
+                    defer { self.pendingSound = nil }
+                    return self.pendingSound
+                }) else { return }
+                AppVolumeMixer.setSystemOutputVolume(level)
+            }
+        }
+        if !NotchService.shared.showVolume(level) {
+            BrightnessOSD.show(displayID: Self.pointerDisplay() ?? CGMainDisplayID(), level: level, kind: .volume)
+        }
+        return true
+    }
+
+    private static func pointerDisplay() -> CGDirectDisplayID? {
+        let pointer = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+        return (screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
     }
 
     // MARK: - Scroll tap (pointer input thread)
@@ -286,6 +336,25 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
             IONotificationPortDestroy(hotplugPort)
             self.hotplugPort = nil
         }
+    }
+}
+
+/// The default output's level, as the menu bar's sound slider shows it.
+enum ForkTrackpadEdgeSound {
+    static func level() -> Double? {
+        guard let device = AppVolumeMixer.defaultOutputDeviceID() else { return nil }
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
+                                                 mScope: kAudioObjectPropertyScopeOutput,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectHasProperty(device, &address) else { return nil }
+        var isSettable = DarwinBoolean(false)
+        guard AudioObjectIsPropertySettable(device, &address, &isSettable) == noErr,
+              isSettable.boolValue else { return nil }
+        var volume: Float32 = 0
+        var size = UInt32(MemoryLayout<Float32>.size)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &volume) == noErr,
+              volume.isFinite else { return nil }
+        return Double(min(max(volume, 0), 1))
     }
 }
 
