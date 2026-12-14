@@ -31,6 +31,14 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
     /// Momentum after a held-back gesture is held back too, up to the next
     /// gesture's start.
     private var holdsMomentum = false
+    /// False while the devices are not ours: a frame still on its way when
+    /// they stop changes nothing.
+    private var accepting = false
+    /// When the pad last sent a frame. Fingers down, it sends them without
+    /// pause; a gesture that hears nothing for longer has lost its lift
+    /// (a trackpad gone to sleep mid-slide) and lets the scroll go.
+    private var lastFrameAt = 0.0
+    private static let silenceLimit = 0.5
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
 
@@ -101,8 +109,13 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
     // MARK: - Contact frames (multitouch thread)
 
     fileprivate func contactFrame(touches: UnsafeMutableRawPointer?, count: Int) {
-        guard let fingers = Multitouch.fingers(touches: touches, count: count) else { return }
-        let adjustment = lock.withLock { slider.feed(fingers) }
+        let now = ProcessInfo.processInfo.systemUptime
+        let fingers = Multitouch.fingers(touches: touches, count: count)
+        let adjustment = lock.withLock { () -> ForkTrackpadEdgeSlider.Adjustment? in
+            guard accepting else { return nil }
+            lastFrameAt = now
+            return fingers.flatMap { slider.feed($0) }
+        }
         guard let adjustment else { return }
         DispatchQueue.main.async { [weak self] in self?.apply(adjustment) }
     }
@@ -252,7 +265,11 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
         let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
         // A mouse wheel has neither: it always goes through.
         guard phase != 0 || momentum != 0 else { return Unmanaged.passUnretained(event) }
+        let now = ProcessInfo.processInfo.systemUptime
         let held = lock.withLock { () -> Bool in
+            if slider.capturesScroll, now - lastFrameAt > Self.silenceLimit {
+                slider = ForkTrackpadEdgeSlider(configuration: slider.configuration)
+            }
             if slider.capturesScroll {
                 holdsMomentum = true
                 return true
@@ -268,6 +285,10 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
     private func startDevices() {
         guard deviceList == nil, let list = Multitouch.deviceList() else { return }
         deviceList = list
+        lock.withLock {
+            slider = ForkTrackpadEdgeSlider(configuration: slider.configuration)
+            accepting = true
+        }
         for index in 0..<CFArrayGetCount(list) {
             guard let raw = CFArrayGetValueAtIndex(list, index) else { continue }
             let device = UnsafeMutableRawPointer(mutating: raw)
@@ -278,6 +299,7 @@ final class ForkTrackpadEdgeSliderService: @unchecked Sendable {
     }
 
     private func stopDevices() {
+        lock.withLock { accepting = false }
         for device in devices {
             Multitouch.unregister(device, forkEdgeSliderContactCallback)
             Multitouch.stop(device)
@@ -392,7 +414,7 @@ private enum Multitouch {
     private static let stopFn: StopFn? = symbol("MTDeviceStop")
 
     static var available: Bool {
-        createListFn != nil && registerFn != nil && startFn != nil && stopFn != nil
+        createListFn != nil && registerFn != nil && unregisterFn != nil && startFn != nil && stopFn != nil
     }
 
     static func deviceList() -> CFArray? {
