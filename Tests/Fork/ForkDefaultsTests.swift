@@ -54,6 +54,8 @@ enum ForkDefaultsTests {
             .union(ForkTranscribeDefaults.registered.keys)
             .union(ForkMenuCurtainDefaults.registered.keys)
             .union([ForkDefaultsKey.islandHidesFullscreenMedia])
+            .union([ForkDefaultsKey.edgeSlidersEnabled, ForkDefaultsKey.edgeLeftAction,
+                    ForkDefaultsKey.edgeRightAction, ForkDefaultsKey.edgeBand, ForkDefaultsKey.edgeSpeed])
         suite.expect(Set(ForkDefaults.legacyKeys.values) == Set(ForkDefaults.registered.keys).subtracting(addedSinceFork)
                         && ForkDefaults.legacyKeys.count == ForkDefaults.registered.count - addedSinceFork.count,
                      "every setting of the pre-fork test builds has its new name, and only those")

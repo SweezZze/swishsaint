@@ -14,6 +14,7 @@ struct ForkTests {
             ("fork-audio-input", { ForkAudioInputTests.run(suite) }),
             ("fork-meetings-pass-flow", { ForkMeetingPassFlowTests.run(suite) }),
             ("window-trackpad", { ForkTrackpadGestureTests.run(suite) }),
+            ("fork-trackpad-edges", { ForkTrackpadEdgeSliderTests.run(suite) }),
             ("fork-update", { ForkUpdateTests.run(suite) }),
             ("fork-update-notes", { ForkUpdateNotesTests.run(suite) }),
             ("fork-support-popup", { ForkSupportPopupTests.run(suite) }),

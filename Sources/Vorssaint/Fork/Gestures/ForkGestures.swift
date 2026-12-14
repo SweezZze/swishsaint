@@ -4,8 +4,9 @@
 import AppKit
 
 /// Starts and stops the trackpad gestures: the title bar and Dock gestures
-/// (`ForkTrackpadGestureService`) and the linked edges between two halves
-/// (`ForkLinkedResizeService`).
+/// (`ForkTrackpadGestureService`), the linked edges between two halves
+/// (`ForkLinkedResizeService`) and the brightness and sound bands on the
+/// trackpad's sides (`ForkTrackpadEdgeSliderService`).
 ///
 /// Runs on the same conditions as the official Window Layout inputs:
 /// Accessibility granted, the session active, the frontmost app not in
@@ -33,7 +34,9 @@ enum ForkGestures {
             // Only gesture halves are remembered, so the linked edges go with them.
             ForkLinkedResizeService.shared.setEnabled(
                 UserDefaults.standard.bool(forKey: ForkDefaultsKey.linkedResizeEnabled))
+            ForkTrackpadEdgeSliderService.shared.sync(canRun: true)
         } else {
+            ForkTrackpadEdgeSliderService.shared.stop()
             ForkTrackpadGestureService.shared.stop()
             ForkLinkedResizeService.shared.setEnabled(false)
             // Switched off: nothing of it stays, not even the halves it remembered.
@@ -46,6 +49,7 @@ enum ForkGestures {
         syncActivationObserver(false)
         ForkTrackpadGestureService.shared.stop()
         ForkLinkedResizeService.shared.setEnabled(false)
+        ForkTrackpadEdgeSliderService.shared.stop()
         ForkTrackpadWindowPlacer.shared.reset()
     }
 
