@@ -111,16 +111,16 @@ final class ForkMenuCurtain: NSObject {
                 self.relaunchOffered = false
                 if !self.askAccess() {
                     if !self.relaunchOffered { self.explain(self.text.needsWrite) }
-                } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
+                } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown),
+                          self.startTour() {
                     UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
-                    self.explain(self.text.firstHint)
                 }
             }
         } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                guard let self, self.item != nil else { return }
+                // Only once it shows: an icon with no place yet gets it at the next launch.
+                guard let self, self.item != nil, self.startTour() else { return }
                 UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
-                self.explain(self.text.firstHint)
             }
         }
     }
@@ -156,6 +156,7 @@ final class ForkMenuCurtain: NSObject {
             }
         // Clicks are only watched while « click on an empty spot » is on.
         if settings.emptyClick { ForkMenuCurtainClickTap.start() }
+        ForkMenuCurtainDragHint.shared.start(geometry: tourGeometry())
     }
 
     private func uninstall() {
@@ -170,6 +171,8 @@ final class ForkMenuCurtain: NSObject {
         accessibilityObserver = nil
         popover?.close()
         popover = nil
+        ForkMenuCurtainTour.shared.close()
+        ForkMenuCurtainDragHint.shared.stop()
         if let item { NSStatusBar.system.removeStatusItem(item) }
         item = nil
     }
@@ -237,6 +240,32 @@ final class ForkMenuCurtain: NSObject {
         button.toolTip = text.tooltip
     }
 
+    /// The guided tour, from the settings page: only while the icon is there.
+    static func showTour() {
+        shared.startTour()
+    }
+
+    static var canShowTour: Bool { shared.item != nil }
+
+    /// Closed: the icons on its left are hidden, and a new one dragged there
+    /// waits for the next time it is opened.
+    static var isClosed: Bool { shared.item != nil && shared.wantsHidden }
+
+    @discardableResult
+    private func startTour() -> Bool {
+        guard item != nil else { return false }
+        popover?.close()
+        return ForkMenuCurtainTour.shared.start(geometry: tourGeometry())
+    }
+
+    /// The icon and its display as the tour and the zones read them.
+    private func tourGeometry() -> ForkMenuCurtainTour.Geometry {
+        { [weak self] () -> (toggle: CGRect, display: CGRect)? in
+            guard let place = self?.toggleGeometry() else { return nil }
+            return (toggle: place.frame, display: place.display)
+        }
+    }
+
     /// A short note under the icon, gone at the next click.
     private func explain(_ message: String) {
         guard let button = item?.button, button.window != nil else { return }
@@ -262,6 +291,7 @@ final class ForkMenuCurtain: NSObject {
         rehideTimer = nil
         wantsHidden = hidden
         updateIcon()
+        if byPerson { ForkMenuCurtainTour.shared.toggled(hidden: hidden) }
         if hidden {
             hide(explaining: byPerson)
         } else {
@@ -301,12 +331,16 @@ final class ForkMenuCurtain: NSObject {
                 return
             }
             let switches = ForkMenuCurtainTrackedList.switches(list)
+            let owners = ForkMenuCurtainTrackedList.owners(list)
             let ownTracked = own.flatMap { ForkMenuCurtainTrackedList.trackedID(for: $0, among: Set(switches.keys)) }
             // Only apps whose switch is on: one the person turned off stays theirs.
             let wanted = Set(ForkMenuCurtainLayout.toHide(sides: sides, own: own).compactMap {
-                self.trackedID(for: $0, among: switches)
+                self.trackedID(for: $0, among: switches, owners: owners)
             }).subtracting(ownTracked.map { [$0] } ?? []).filter { switches[$0] == true }
-            guard !wanted.isEmpty || !self.switchedOff.isEmpty else {
+            // This app's own icon has no switch of its own to use (Curtain's
+            // icon would go with it): it steps aside by itself.
+            let ownHidden = self.hideOwnIcon(left: geometry.frame, display: geometry.display)
+            guard !wanted.isEmpty || !self.switchedOff.isEmpty || ownHidden else {
                 // Nothing placed on the left yet: say how, rather than look broken.
                 self.fail(explaining ? self.text.firstHint : nil)
                 return
@@ -352,6 +386,7 @@ final class ForkMenuCurtain: NSObject {
 
     /// Switches back on every app Curtain switched off.
     private func restore() {
+        showOwnIcon()
         let journal = switchedOff
         guard !journal.isEmpty, ForkMenuCurtainAppList.setAllowed(true, for: journal) != nil else { return }
         switchedOff = []
@@ -359,17 +394,31 @@ final class ForkMenuCurtain: NSObject {
 
     private func fail(_ message: String?) {
         wantsHidden = false
+        showOwnIcon()
         updateIcon()
-        if let message { explain(message) }
+        if ForkMenuCurtainTour.shared.isActive {
+            // The tour's bubble says it, in place of a note on top of it, and
+            // goes back to « try to hide » even when there is nothing to say.
+            ForkMenuCurtainTour.shared.failed(message.map { $0 == text.firstHint ? text.tourNothingYet : $0 })
+        } else if let message {
+            explain(message)
+        }
     }
 
     /// The list's name for a running bundle: itself, the app it lives in by
     /// name (`com.macpaw.CleanMyMac4.Menu`), or the app around its bundle.
-    private func trackedID(for bundle: String, among switches: [String: Bool]) -> String? {
+    private func trackedID(for bundle: String, among switches: [String: Bool],
+                           owners: (bundles: [String: String], paths: [String: String])) -> String? {
         let tracked = Set(switches.keys)
+        if tracked.contains(bundle) { return bundle }
+        if let owner = owners.bundles[bundle], tracked.contains(owner) { return owner }
         if let id = ForkMenuCurtainTrackedList.trackedID(for: bundle, among: tracked) { return id }
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).first,
-              var url = app.bundleURL else { return nil }
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).first else { return nil }
+        if let path = app.executableURL?.standardizedFileURL.path, let owner = owners.paths[path],
+           tracked.contains(owner) {
+            return owner
+        }
+        guard var url = app.bundleURL else { return nil }
         while url.pathComponents.count > 1 {
             url.deleteLastPathComponent()
             if url.pathExtension == "app", let id = Bundle(url: url)?.bundleIdentifier, tracked.contains(id) {
@@ -377,6 +426,58 @@ final class ForkMenuCurtain: NSObject {
             }
         }
         return nil
+    }
+
+    // MARK: This app's own icon
+
+    /// Set while this app's main icon is hidden by Curtain.
+    private var ownIconHidden = false
+    private var ownIconObservation: NSKeyValueObservation?
+    private weak var ownIconItem: NSStatusItem?
+
+    private static var ownMainItem: NSStatusItem? { appDelegate()?.forkStatusController?.statusItem }
+
+    /// This app's main icon, top-left origin, while it shows.
+    static func ownMainIconFrame() -> CGRect? {
+        guard let item = ownMainItem, item.isVisible, let window = item.button?.window,
+              let primary = NSScreen.screens.first else { return nil }
+        return ForkMenuCurtainLayout.topLeft(window.frame, primaryHeight: primary.frame.height)
+    }
+
+    /// Hides this app's main icon when it sits left of Curtain's.
+    private func hideOwnIcon(left toggle: CGRect, display: CGRect) -> Bool {
+        if ownIconHidden {
+            // Still the same icon, still aside. The app makes a new one when
+            // the person opens it to find its icon: that one is left to show.
+            if let item = ownIconItem, item === Self.ownMainItem, !item.isVisible { return true }
+            ownIconHidden = false
+            ownIconObservation = nil
+        }
+        guard let item = Self.ownMainItem, let frame = Self.ownMainIconFrame(),
+              ForkMenuCurtainLayout.isOwnIconOnLeft(frame, toggle: toggle, display: display) else { return false }
+        ownIconHidden = true
+        ownIconItem = item
+        item.isVisible = false
+        // The app shows it again on some changes of its own: put back aside.
+        ownIconObservation = item.observe(\.isVisible, options: [.new]) { [weak self] item, _ in
+            guard item.isVisible else { return }
+            // At once on the main thread, so the row does not jump for a moment.
+            let putAside = {
+                guard let self, self.ownIconHidden, self.ownIconItem === item else { return }
+                item.isVisible = false
+            }
+            if Thread.isMainThread { putAside() } else { DispatchQueue.main.async(execute: putAside) }
+        }
+        return true
+    }
+
+    private func showOwnIcon() {
+        guard ownIconHidden else { return }
+        ownIconHidden = false
+        ownIconObservation = nil
+        ownIconItem = nil
+        guard let controller = appDelegate()?.forkStatusController else { return }
+        controller.statusItem?.isVisible = !controller.mainItemHiddenByChoice
     }
 
     /// Curtain's icon and its display, in Accessibility's coordinates.

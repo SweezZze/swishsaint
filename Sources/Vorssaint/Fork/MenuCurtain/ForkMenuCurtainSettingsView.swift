@@ -67,6 +67,12 @@ struct ForkMenuCurtainSettingsView: View {
             Section(text.howToTitle) {
                 Text(text.howToBody)
                     .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    ForkMenuCurtain.showTour()
+                } label: {
+                    Label(text.tourReplay, systemImage: "play.circle")
+                }
+                .disabled(!ForkMenuCurtain.canShowTour)
                 Text(text.limits)
                     .font(.caption)
                     .foregroundStyle(.secondary)

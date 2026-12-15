@@ -51,6 +51,27 @@ struct ForkMenuCurtainStrings {
     let relaunchNow: String
     let relaunchLater: String
     let relaunchApp: String
+    let tourWelcomeTitle: String
+    let tourWelcomeBody: String
+    let tourZonesTitle: String
+    let tourZonesBody: String
+    let tourZoneHidden: String
+    let tourZoneVisible: String
+    let tourTryTitle: String
+    let tourTryBody: String
+    let tourShowTitle: String
+    let tourShowBody: String
+    let tourDoneTitle: String
+    let tourDoneBody: String
+    let tourNothingYet: String
+    let tourNext: String
+    let tourSkip: String
+    let tourFinish: String
+    let tourReplay: String
+    let zoneLocked: String
+    let tourLockedNote: String
+    let dragClosed: String
+    let tourOpenFirst: String
 
     static func strings(_ language: AppLanguage) -> ForkMenuCurtainStrings {
         switch language {
@@ -126,7 +147,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Access given. macOS only applies it the next time the app starts: relaunch it so Curtain can hide icons.",
         relaunchNow: "Relaunch Now",
         relaunchLater: "Later",
-        relaunchApp: "Relaunch the App")
+        relaunchApp: "Relaunch the App",
+        tourWelcomeTitle: "This is Curtain",
+        tourWelcomeBody: "This icon tucks away the menu bar icons you don’t need to see all the time.",
+        tourZonesTitle: "Two zones",
+        tourZonesBody: "Everything to the left of Curtain gets hidden. Everything to its right always stays visible. To move an icon, hold ⌘ and drag it.",
+        tourZoneHidden: "Hidden",
+        tourZoneVisible: "Always visible",
+        tourTryTitle: "Your turn",
+        tourTryBody: "Click Curtain to hide the icons on its left.",
+        tourShowTitle: "Nicely done",
+        tourShowBody: "They’re hidden. Click Curtain again to bring them back.",
+        tourDoneTitle: "That’s it",
+        tourDoneBody: "Right-click Curtain for its menu. In its settings you can change its icon and make it close again by itself.",
+        tourNothingYet: "Nothing to hide yet: hold ⌘ and drag an icon to the left of Curtain, then click it again.",
+        tourNext: "Next",
+        tourSkip: "Skip",
+        tourFinish: "Let’s go",
+        tourReplay: "Replay the guided tour",
+        zoneLocked: "Padlock: this icon can’t be hidden",
+        tourLockedNote: "macOS's own icons (Bluetooth, Wi-Fi, sound…) cannot be hidden here: macOS only lets you remove them in System Settings › Control Center. They carry a padlock.",
+        dragClosed: "Curtain is closed: click its icon to open it, then put your icons on its left.",
+        tourOpenFirst: "To put away a new icon, Curtain must be open: click its icon first so the hidden icons show, then drag the new one next to them.")
 
     static let ptBR = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -172,7 +214,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Acesso concedido. O macOS só o aplica na próxima vez que o app abrir: reinicie-o para que a Cortina possa ocultar ícones.",
         relaunchNow: "Reiniciar agora",
         relaunchLater: "Mais tarde",
-        relaunchApp: "Reiniciar o app")
+        relaunchApp: "Reiniciar o app",
+        tourWelcomeTitle: "Este é o Cortina",
+        tourWelcomeBody: "Este ícone guarda os ícones da barra de menus que você não precisa ver o tempo todo.",
+        tourZonesTitle: "Duas zonas",
+        tourZonesBody: "Tudo à esquerda do Cortina fica oculto. Tudo à direita continua sempre visível. Para mover um ícone, segure ⌘ e arraste-o.",
+        tourZoneHidden: "Oculto",
+        tourZoneVisible: "Sempre visível",
+        tourTryTitle: "Sua vez",
+        tourTryBody: "Clique no Cortina para ocultar os ícones à esquerda.",
+        tourShowTitle: "Muito bem",
+        tourShowBody: "Eles estão ocultos. Clique no Cortina de novo para trazê-los de volta.",
+        tourDoneTitle: "É isso",
+        tourDoneBody: "Clique com o botão direito no Cortina para ver o menu. Nos ajustes você pode trocar o ícone e fazê-lo fechar sozinho.",
+        tourNothingYet: "Nada para ocultar ainda: segure ⌘ e arraste um ícone para a esquerda do Cortina, depois clique de novo.",
+        tourNext: "Próximo",
+        tourSkip: "Pular",
+        tourFinish: "Vamos lá",
+        tourReplay: "Rever o tour guiado",
+        zoneLocked: "Cadeado: este ícone não pode ser ocultado",
+        tourLockedNote: "Os ícones do próprio macOS (Bluetooth, Wi-Fi, som…) não podem ser ocultados aqui: o macOS só permite removê-los em Ajustes do Sistema › Central de Controle. Eles têm um cadeado.",
+        dragClosed: "O Cortina está fechado: clique no ícone dele para abri-lo e depois coloque seus ícones à esquerda.",
+        tourOpenFirst: "Para guardar um novo ícone, o Cortina precisa estar aberto: clique primeiro no ícone dele para mostrar os ícones ocultos e arraste o novo para perto deles.")
 
     static let tr = ForkMenuCurtainStrings(
         title: "Perde",
@@ -218,7 +281,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Erişim verildi. macOS bunu ancak uygulama bir sonraki açılışında uygular: Perde’nin simgeleri gizleyebilmesi için uygulamayı yeniden başlat.",
         relaunchNow: "Şimdi Yeniden Başlat",
         relaunchLater: "Sonra",
-        relaunchApp: "Uygulamayı Yeniden Başlat")
+        relaunchApp: "Uygulamayı Yeniden Başlat",
+        tourWelcomeTitle: "Bu Perde",
+        tourWelcomeBody: "Bu simge, sürekli görmeniz gerekmeyen menü çubuğu simgelerini saklar.",
+        tourZonesTitle: "İki bölge",
+        tourZonesBody: "Perde’nin solundaki her şey gizlenir. Sağındaki her şey her zaman görünür kalır. Bir simgeyi taşımak için ⌘ tuşunu basılı tutup sürükleyin.",
+        tourZoneHidden: "Gizli",
+        tourZoneVisible: "Her zaman görünür",
+        tourTryTitle: "Sıra sizde",
+        tourTryBody: "Solundaki simgeleri gizlemek için Perde’ye tıklayın.",
+        tourShowTitle: "Harika",
+        tourShowBody: "Gizlendiler. Geri getirmek için Perde’ye yeniden tıklayın.",
+        tourDoneTitle: "Hepsi bu",
+        tourDoneBody: "Menüsü için Perde’ye sağ tıklayın. Ayarlarından simgesini değiştirebilir ve kendiliğinden kapanmasını sağlayabilirsiniz.",
+        tourNothingYet: "Henüz gizlenecek bir şey yok: ⌘ tuşunu basılı tutup bir simgeyi Perde’nin soluna sürükleyin, sonra yeniden tıklayın.",
+        tourNext: "İleri",
+        tourSkip: "Geç",
+        tourFinish: "Başlayalım",
+        tourReplay: "Rehberli turu yeniden izle",
+        zoneLocked: "Kilit: bu simge gizlenemez",
+        tourLockedNote: "macOS'in kendi simgeleri (Bluetooth, Wi-Fi, ses…) burada gizlenemez: macOS bunları yalnızca Sistem Ayarları › Denetim Merkezi'nden kaldırmanıza izin verir. Üzerlerinde bir kilit bulunur.",
+        dragClosed: "Perde kapalı: açmak için simgesine tıklayın, sonra simgelerinizi soluna yerleştirin.",
+        tourOpenFirst: "Yeni bir simgeyi saklamak için Perde açık olmalı: gizli simgelerin görünmesi için önce simgesine tıklayın, sonra yenisini yanlarına sürükleyin.")
 
     static let ru = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -264,7 +348,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Доступ дан. macOS применит его только при следующем запуске приложения: перезапустите его, чтобы Шторка могла скрывать значки.",
         relaunchNow: "Перезапустить",
         relaunchLater: "Позже",
-        relaunchApp: "Перезапустить приложение")
+        relaunchApp: "Перезапустить приложение",
+        tourWelcomeTitle: "Это Шторка",
+        tourWelcomeBody: "Этот значок убирает значки строки меню, которые не нужно видеть всё время.",
+        tourZonesTitle: "Две зоны",
+        tourZonesBody: "Всё, что слева от Шторки, будет скрыто. Всё, что справа, всегда остаётся на виду. Чтобы переместить значок, удерживайте ⌘ и перетащите его.",
+        tourZoneHidden: "Скрыто",
+        tourZoneVisible: "Всегда на виду",
+        tourTryTitle: "Ваша очередь",
+        tourTryBody: "Нажмите на Шторку, чтобы скрыть значки слева от неё.",
+        tourShowTitle: "Отлично",
+        tourShowBody: "Они скрыты. Нажмите на Шторку ещё раз, чтобы вернуть их.",
+        tourDoneTitle: "Вот и всё",
+        tourDoneBody: "Правый щелчок по Шторке открывает её меню. В настройках можно сменить значок и включить автоматическое закрытие.",
+        tourNothingYet: "Пока нечего скрывать: удерживайте ⌘ и перетащите значок левее Шторки, затем нажмите снова.",
+        tourNext: "Далее",
+        tourSkip: "Пропустить",
+        tourFinish: "Поехали",
+        tourReplay: "Пройти обучение ещё раз",
+        zoneLocked: "Замок: этот значок нельзя скрыть",
+        tourLockedNote: "Собственные значки macOS (Bluetooth, Wi-Fi, звук…) здесь скрыть нельзя: macOS позволяет убрать их только в Системных настройках › Пункт управления. На них стоит замок.",
+        dragClosed: "Шторка закрыта: нажмите на её значок, чтобы открыть, затем поместите значки слева от неё.",
+        tourOpenFirst: "Чтобы убрать новый значок, Шторка должна быть открыта: сначала нажмите на её значок, чтобы показать скрытые значки, затем перетащите новый к ним.")
 
     static let es = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -310,7 +415,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Acceso concedido. macOS solo lo aplica la próxima vez que se abre la app: reiníciala para que Cortina pueda ocultar iconos.",
         relaunchNow: "Reiniciar ahora",
         relaunchLater: "Más tarde",
-        relaunchApp: "Reiniciar la app")
+        relaunchApp: "Reiniciar la app",
+        tourWelcomeTitle: "Esto es Cortina",
+        tourWelcomeBody: "Este icono guarda los iconos de la barra de menús que no necesitas ver todo el tiempo.",
+        tourZonesTitle: "Dos zonas",
+        tourZonesBody: "Todo lo que está a la izquierda de Cortina se oculta. Todo lo que está a su derecha siempre queda visible. Para mover un icono, mantén ⌘ y arrástralo.",
+        tourZoneHidden: "Oculto",
+        tourZoneVisible: "Siempre visible",
+        tourTryTitle: "Tu turno",
+        tourTryBody: "Haz clic en Cortina para ocultar los iconos de su izquierda.",
+        tourShowTitle: "Muy bien",
+        tourShowBody: "Están ocultos. Vuelve a hacer clic en Cortina para que vuelvan.",
+        tourDoneTitle: "Eso es todo",
+        tourDoneBody: "Haz clic derecho en Cortina para ver su menú. En sus ajustes puedes cambiar su icono y hacer que se cierre solo.",
+        tourNothingYet: "Aún no hay nada que ocultar: mantén ⌘ y arrastra un icono a la izquierda de Cortina, luego vuelve a hacer clic.",
+        tourNext: "Siguiente",
+        tourSkip: "Omitir",
+        tourFinish: "Vamos",
+        tourReplay: "Repetir la visita guiada",
+        zoneLocked: "Candado: este icono no se puede ocultar",
+        tourLockedNote: "Los iconos propios de macOS (Bluetooth, Wi-Fi, sonido…) no se pueden ocultar aquí: macOS solo deja quitarlos en Ajustes del Sistema › Centro de control. Llevan un candado.",
+        dragClosed: "Cortina está cerrada: haz clic en su icono para abrirla y luego coloca tus iconos a su izquierda.",
+        tourOpenFirst: "Para guardar un icono nuevo, Cortina tiene que estar abierta: haz clic primero en su icono para que se vean los iconos ocultos y arrastra el nuevo junto a ellos.")
 
     static let sk = ForkMenuCurtainStrings(
         title: "Opona",
@@ -356,7 +482,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Prístup daný. macOS ho použije až pri ďalšom spustení appky: reštartuj ju, aby Opona mohla skrývať ikony.",
         relaunchNow: "Reštartovať teraz",
         relaunchLater: "Neskôr",
-        relaunchApp: "Reštartovať appku")
+        relaunchApp: "Reštartovať appku",
+        tourWelcomeTitle: "Toto je Opona",
+        tourWelcomeBody: "Táto ikona schová ikony v lište ponúk, ktoré nepotrebujete vidieť stále.",
+        tourZonesTitle: "Dve zóny",
+        tourZonesBody: "Všetko naľavo od Opony sa skryje. Všetko napravo zostane vždy viditeľné. Ikonu presuniete tak, že podržíte ⌘ a potiahnete ju.",
+        tourZoneHidden: "Skryté",
+        tourZoneVisible: "Vždy viditeľné",
+        tourTryTitle: "Teraz vy",
+        tourTryBody: "Kliknite na Oponu a skryte ikony naľavo od nej.",
+        tourShowTitle: "Výborne",
+        tourShowBody: "Sú skryté. Kliknite na Oponu znova a vrátia sa.",
+        tourDoneTitle: "To je všetko",
+        tourDoneBody: "Pravým kliknutím na Oponu otvoríte jej ponuku. V nastaveniach môžete zmeniť jej ikonu a nechať ju zatvárať sa samu.",
+        tourNothingYet: "Zatiaľ nie je čo skryť: podržte ⌘ a potiahnite ikonu naľavo od Opony, potom kliknite znova.",
+        tourNext: "Ďalej",
+        tourSkip: "Preskočiť",
+        tourFinish: "Poďme na to",
+        tourReplay: "Znova prejsť prehliadku",
+        zoneLocked: "Zámok: túto ikonu nemožno skryť",
+        tourLockedNote: "Vlastné ikony macOS (Bluetooth, Wi-Fi, zvuk…) tu nemožno schovať: macOS ich dovolí odstrániť len v Systémových nastaveniach › Ovládacie centrum. Majú zámok.",
+        dragClosed: "Opona je zatvorená: kliknutím na jej ikonu ju otvorte a potom umiestnite ikony naľavo od nej.",
+        tourOpenFirst: "Ak chcete schovať novú ikonu, Opona musí byť otvorená: najprv kliknite na jej ikonu, aby sa ukázali skryté ikony, a potom k nim presuňte novú.")
 
     static let de = ForkMenuCurtainStrings(
         title: "Vorhang",
@@ -402,7 +549,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Zugriff gegeben. macOS wendet ihn erst beim nächsten Start der App an: Starte sie neu, damit der Vorhang Symbole ausblenden kann.",
         relaunchNow: "Jetzt neu starten",
         relaunchLater: "Später",
-        relaunchApp: "App neu starten")
+        relaunchApp: "App neu starten",
+        tourWelcomeTitle: "Das ist Vorhang",
+        tourWelcomeBody: "Dieses Symbol versteckt die Menüleistensymbole, die du nicht ständig sehen musst.",
+        tourZonesTitle: "Zwei Bereiche",
+        tourZonesBody: "Alles links vom Vorhang wird ausgeblendet. Alles rechts davon bleibt immer sichtbar. Um ein Symbol zu verschieben, halte ⌘ gedrückt und ziehe es.",
+        tourZoneHidden: "Ausgeblendet",
+        tourZoneVisible: "Immer sichtbar",
+        tourTryTitle: "Du bist dran",
+        tourTryBody: "Klicke auf den Vorhang, um die Symbole links davon auszublenden.",
+        tourShowTitle: "Gut gemacht",
+        tourShowBody: "Sie sind ausgeblendet. Klicke noch einmal auf den Vorhang, um sie zurückzuholen.",
+        tourDoneTitle: "Das war’s",
+        tourDoneBody: "Rechtsklick auf den Vorhang öffnet sein Menü. In den Einstellungen kannst du sein Symbol ändern und ihn von selbst wieder schließen lassen.",
+        tourNothingYet: "Noch nichts zum Ausblenden: Halte ⌘ gedrückt, ziehe ein Symbol links neben den Vorhang und klicke dann erneut.",
+        tourNext: "Weiter",
+        tourSkip: "Überspringen",
+        tourFinish: "Los geht’s",
+        tourReplay: "Rundgang erneut ansehen",
+        zoneLocked: "Schloss: Dieses Symbol lässt sich nicht ausblenden",
+        tourLockedNote: "Die eigenen Symbole von macOS (Bluetooth, WLAN, Ton…) lassen sich hier nicht ausblenden: macOS erlaubt das nur in den Systemeinstellungen › Kontrollzentrum. Sie tragen ein Schloss.",
+        dragClosed: "Der Vorhang ist geschlossen: Klicke auf sein Symbol, um ihn zu öffnen, und lege deine Symbole dann links davon ab.",
+        tourOpenFirst: "Um ein neues Symbol wegzuräumen, muss der Vorhang offen sein: Klicke zuerst auf sein Symbol, damit die ausgeblendeten Symbole erscheinen, und ziehe das neue dann daneben.")
 
     static let fr = ForkMenuCurtainStrings(
         title: "Rideau",
@@ -448,7 +616,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Accès donné. macOS ne l’applique qu’au prochain lancement de l’app\u{00A0}: relance-la pour que le Rideau puisse cacher les icônes.",
         relaunchNow: "Relancer maintenant",
         relaunchLater: "Plus tard",
-        relaunchApp: "Relancer l’app")
+        relaunchApp: "Relancer l’app",
+        tourWelcomeTitle: "Voici le Rideau",
+        tourWelcomeBody: "Cette icône range les icônes de la barre des menus que tu n’as pas besoin de voir tout le temps.",
+        tourZonesTitle: "Deux zones",
+        tourZonesBody: "Tout ce qui est à gauche du Rideau sera caché. Tout ce qui est à sa droite reste toujours visible. Pour déplacer une icône, garde ⌘ enfoncé et fais-la glisser.",
+        tourZoneHidden: "Caché",
+        tourZoneVisible: "Toujours visible",
+        tourTryTitle: "À toi",
+        tourTryBody: "Clique sur le Rideau pour cacher les icônes à sa gauche.",
+        tourShowTitle: "Bravo",
+        tourShowBody: "Elles sont cachées. Clique encore sur le Rideau pour les faire revenir.",
+        tourDoneTitle: "C’est tout",
+        tourDoneBody: "Un clic droit sur le Rideau ouvre son menu. Dans ses réglages, tu peux changer son icône et le faire se refermer tout seul.",
+        tourNothingYet: "Rien à cacher pour l’instant : garde ⌘ enfoncé et glisse une icône à gauche du Rideau, puis reclique dessus.",
+        tourNext: "Suivant",
+        tourSkip: "Passer",
+        tourFinish: "C’est parti",
+        tourReplay: "Revoir la visite guidée",
+        zoneLocked: "Cadenas : cette icône ne peut pas être cachée",
+        tourLockedNote: "Les icônes de macOS (Bluetooth, Wi-Fi, son…) ne peuvent pas être cachées ici : macOS ne laisse les retirer que dans Réglages Système › Centre de contrôle. Elles portent un cadenas.",
+        dragClosed: "Le Rideau est fermé : clique sur son icône pour l’ouvrir, puis range tes icônes à sa gauche.",
+        tourOpenFirst: "Pour ranger une nouvelle icône, le Rideau doit être ouvert : clique d’abord sur son icône pour voir les icônes cachées, puis glisse la nouvelle à côté d’elles.")
 
     static let it = ForkMenuCurtainStrings(
         title: "Tendina",
@@ -494,7 +683,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Accesso dato. macOS lo applica solo al prossimo avvio dell’app: riavviala perché Tendina possa nascondere le icone.",
         relaunchNow: "Riavvia ora",
         relaunchLater: "Più tardi",
-        relaunchApp: "Riavvia l’app")
+        relaunchApp: "Riavvia l’app",
+        tourWelcomeTitle: "Questo è Tendina",
+        tourWelcomeBody: "Questa icona mette via le icone della barra dei menu che non ti serve vedere sempre.",
+        tourZonesTitle: "Due zone",
+        tourZonesBody: "Tutto ciò che sta a sinistra di Tendina viene nascosto. Tutto ciò che sta a destra resta sempre visibile. Per spostare un’icona, tieni premuto ⌘ e trascinala.",
+        tourZoneHidden: "Nascosto",
+        tourZoneVisible: "Sempre visibile",
+        tourTryTitle: "Tocca a te",
+        tourTryBody: "Fai clic su Tendina per nascondere le icone alla sua sinistra.",
+        tourShowTitle: "Ottimo",
+        tourShowBody: "Sono nascoste. Fai di nuovo clic su Tendina per farle tornare.",
+        tourDoneTitle: "È tutto",
+        tourDoneBody: "Fai clic destro su Tendina per il suo menu. Nelle impostazioni puoi cambiarne l’icona e farlo richiudere da solo.",
+        tourNothingYet: "Ancora niente da nascondere: tieni premuto ⌘ e trascina un’icona a sinistra di Tendina, poi fai di nuovo clic.",
+        tourNext: "Avanti",
+        tourSkip: "Salta",
+        tourFinish: "Iniziamo",
+        tourReplay: "Rivedi la visita guidata",
+        zoneLocked: "Lucchetto: questa icona non si può nascondere",
+        tourLockedNote: "Le icone di macOS (Bluetooth, Wi-Fi, suono…) non si possono nascondere qui: macOS consente di rimuoverle solo in Impostazioni di Sistema › Centro di Controllo. Hanno un lucchetto.",
+        dragClosed: "Tendina è chiusa: fai clic sulla sua icona per aprirla, poi metti le tue icone alla sua sinistra.",
+        tourOpenFirst: "Per mettere via una nuova icona, Tendina deve essere aperta: fai prima clic sulla sua icona per vedere le icone nascoste, poi trascina la nuova accanto a loro.")
 
     static let ja = ForkMenuCurtainStrings(
         title: "カーテン",
@@ -540,7 +750,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "アクセスを許可しました。macOSが適用するのはアプリの次回起動時だけです。カーテンがアイコンを隠せるように、アプリを再起動してください。",
         relaunchNow: "今すぐ再起動",
         relaunchLater: "後で",
-        relaunchApp: "アプリを再起動")
+        relaunchApp: "アプリを再起動",
+        tourWelcomeTitle: "これがカーテンです",
+        tourWelcomeBody: "このアイコンは、いつも表示しておく必要のないメニューバーのアイコンをしまいます。",
+        tourZonesTitle: "2つのエリア",
+        tourZonesBody: "カーテンより左にあるものは隠れます。右にあるものは常に表示されます。アイコンを移動するには、⌘キーを押したままドラッグします。",
+        tourZoneHidden: "非表示",
+        tourZoneVisible: "常に表示",
+        tourTryTitle: "やってみましょう",
+        tourTryBody: "カーテンをクリックして、左側のアイコンを隠します。",
+        tourShowTitle: "いいですね",
+        tourShowBody: "アイコンが隠れました。もう一度カーテンをクリックすると戻ります。",
+        tourDoneTitle: "以上です",
+        tourDoneBody: "カーテンを右クリックするとメニューが開きます。設定でアイコンを変えたり、自動で閉じるようにしたりできます。",
+        tourNothingYet: "まだ隠すものがありません。⌘キーを押したままアイコンをカーテンの左へドラッグしてから、もう一度クリックしてください。",
+        tourNext: "次へ",
+        tourSkip: "スキップ",
+        tourFinish: "始めましょう",
+        tourReplay: "ガイドツアーをもう一度見る",
+        zoneLocked: "鍵：このアイコンは隠せません",
+        tourLockedNote: "macOS 自身のアイコン（Bluetooth、Wi-Fi、サウンドなど）はここでは隠せません。macOS では「システム設定 › コントロールセンター」でしか取り除けません。鍵マークが付いています。",
+        dragClosed: "カーテンは閉じています。アイコンをクリックして開いてから、アイコンを左側に置いてください。",
+        tourOpenFirst: "新しいアイコンをしまうには、カーテンを開いておく必要があります。まずカーテンのアイコンをクリックして隠れたアイコンを表示し、その隣に新しいアイコンをドラッグします。")
 
     static let ko = ForkMenuCurtainStrings(
         title: "커튼",
@@ -586,7 +817,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "접근이 허용되었습니다. macOS는 앱을 다음에 실행할 때만 이를 적용합니다. 커튼이 아이콘을 숨길 수 있도록 앱을 다시 시작하세요.",
         relaunchNow: "지금 다시 시작",
         relaunchLater: "나중에",
-        relaunchApp: "앱 다시 시작")
+        relaunchApp: "앱 다시 시작",
+        tourWelcomeTitle: "커튼입니다",
+        tourWelcomeBody: "이 아이콘은 항상 볼 필요가 없는 메뉴 막대 아이콘을 넣어 둡니다.",
+        tourZonesTitle: "두 영역",
+        tourZonesBody: "커튼 왼쪽에 있는 것은 모두 숨겨집니다. 오른쪽에 있는 것은 항상 보입니다. 아이콘을 옮기려면 ⌘ 키를 누른 채 드래그하세요.",
+        tourZoneHidden: "숨김",
+        tourZoneVisible: "항상 표시",
+        tourTryTitle: "직접 해 보세요",
+        tourTryBody: "커튼을 클릭해 왼쪽 아이콘을 숨기세요.",
+        tourShowTitle: "잘했어요",
+        tourShowBody: "숨겨졌습니다. 커튼을 다시 클릭하면 돌아옵니다.",
+        tourDoneTitle: "끝입니다",
+        tourDoneBody: "커튼을 오른쪽 클릭하면 메뉴가 열립니다. 설정에서 아이콘을 바꾸거나 저절로 다시 닫히게 할 수 있습니다.",
+        tourNothingYet: "아직 숨길 것이 없습니다. ⌘ 키를 누른 채 아이콘을 커튼 왼쪽으로 드래그한 뒤 다시 클릭하세요.",
+        tourNext: "다음",
+        tourSkip: "건너뛰기",
+        tourFinish: "시작하기",
+        tourReplay: "가이드 투어 다시 보기",
+        zoneLocked: "자물쇠: 이 아이콘은 숨길 수 없습니다",
+        tourLockedNote: "macOS 자체 아이콘(Bluetooth, Wi-Fi, 사운드 등)은 여기서 숨길 수 없습니다. macOS는 시스템 설정 › 제어 센터에서만 제거할 수 있게 합니다. 자물쇠 표시가 붙어 있습니다.",
+        dragClosed: "커튼이 닫혀 있습니다. 아이콘을 클릭해 연 다음, 아이콘을 왼쪽에 놓으세요.",
+        tourOpenFirst: "새 아이콘을 넣으려면 커튼이 열려 있어야 합니다. 먼저 커튼 아이콘을 클릭해 숨긴 아이콘을 보이게 한 뒤, 새 아이콘을 그 옆으로 드래그하세요.")
 
     static let uk = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -632,7 +884,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "Доступ надано. macOS застосує його лише під час наступного запуску програми: перезапустіть її, щоб Шторка могла ховати значки.",
         relaunchNow: "Перезапустити",
         relaunchLater: "Пізніше",
-        relaunchApp: "Перезапустити програму")
+        relaunchApp: "Перезапустити програму",
+        tourWelcomeTitle: "Це Шторка",
+        tourWelcomeBody: "Цей значок ховає значки рядка меню, які не потрібно бачити весь час.",
+        tourZonesTitle: "Дві зони",
+        tourZonesBody: "Усе ліворуч від Шторки буде приховано. Усе праворуч завжди лишається на виду. Щоб перемістити значок, утримуйте ⌘ і перетягніть його.",
+        tourZoneHidden: "Приховано",
+        tourZoneVisible: "Завжди на виду",
+        tourTryTitle: "Ваша черга",
+        tourTryBody: "Натисніть Шторку, щоб приховати значки ліворуч від неї.",
+        tourShowTitle: "Чудово",
+        tourShowBody: "Їх приховано. Натисніть Шторку ще раз, щоб повернути їх.",
+        tourDoneTitle: "От і все",
+        tourDoneBody: "Правий клік на Шторці відкриває її меню. У параметрах можна змінити значок і ввімкнути автоматичне закриття.",
+        tourNothingYet: "Поки нічого приховувати: утримуйте ⌘ і перетягніть значок ліворуч від Шторки, потім натисніть знову.",
+        tourNext: "Далі",
+        tourSkip: "Пропустити",
+        tourFinish: "Почнімо",
+        tourReplay: "Пройти екскурсію ще раз",
+        zoneLocked: "Замок: цей значок не можна приховати",
+        tourLockedNote: "Власні значки macOS (Bluetooth, Wi-Fi, звук…) тут сховати не можна: macOS дозволяє прибрати їх лише в Системних параметрах › Центр керування. На них є замок.",
+        dragClosed: "Шторку закрито: натисніть її значок, щоб відкрити, потім розмістіть значки ліворуч від неї.",
+        tourOpenFirst: "Щоб прибрати новий значок, Шторка має бути відкрита: спершу натисніть її значок, щоб показати приховані значки, потім перетягніть новий до них.")
 
     static let zhHans = ForkMenuCurtainStrings(
         title: "幕帘",
@@ -678,7 +951,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "已授予访问权限。macOS 只会在 App 下次启动时应用它：请重新启动 App，以便幕帘隐藏图标。",
         relaunchNow: "立即重新启动",
         relaunchLater: "稍后",
-        relaunchApp: "重新启动 App")
+        relaunchApp: "重新启动 App",
+        tourWelcomeTitle: "这是幕帘",
+        tourWelcomeBody: "这个图标会收起你不需要一直看到的菜单栏图标。",
+        tourZonesTitle: "两个区域",
+        tourZonesBody: "幕帘左侧的所有图标都会被隐藏。右侧的图标始终可见。要移动图标，请按住 ⌘ 并拖移。",
+        tourZoneHidden: "隐藏",
+        tourZoneVisible: "始终可见",
+        tourTryTitle: "轮到你了",
+        tourTryBody: "点按幕帘，隐藏它左侧的图标。",
+        tourShowTitle: "做得好",
+        tourShowBody: "图标已隐藏。再次点按幕帘即可让它们回来。",
+        tourDoneTitle: "就这些",
+        tourDoneBody: "右键点按幕帘可打开菜单。在设置中可以更改图标，并让它自动重新收起。",
+        tourNothingYet: "还没有可隐藏的图标：按住 ⌘ 将一个图标拖到幕帘左侧，然后再点按一次。",
+        tourNext: "下一步",
+        tourSkip: "跳过",
+        tourFinish: "开始吧",
+        tourReplay: "重新查看引导",
+        zoneLocked: "锁：此图标无法隐藏",
+        tourLockedNote: "macOS 自带的图标（蓝牙、Wi-Fi、声音等）无法在这里隐藏：macOS 只允许在“系统设置 › 控制中心”中移除它们。它们带有锁形标记。",
+        dragClosed: "幕帘已收起：点按它的图标将其打开，然后把图标放到它的左侧。",
+        tourOpenFirst: "要收起新的图标，幕帘必须处于打开状态：先点按它的图标显示已隐藏的图标，再把新图标拖到它们旁边。")
 
     static let zhTW = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -724,7 +1018,28 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "已授予取用權限。macOS 只會在 App 下次啟動時套用：請重新啟動 App，讓簾幕可以隱藏圖像。",
         relaunchNow: "立即重新啟動",
         relaunchLater: "稍後",
-        relaunchApp: "重新啟動 App")
+        relaunchApp: "重新啟動 App",
+        tourWelcomeTitle: "這是簾幕",
+        tourWelcomeBody: "這個圖示會收起你不需要一直看到的選單列圖示。",
+        tourZonesTitle: "兩個區域",
+        tourZonesBody: "簾幕左側的所有圖示都會被隱藏。右側的圖示一律保持顯示。若要移動圖示，請按住 ⌘ 並拖移。",
+        tourZoneHidden: "隱藏",
+        tourZoneVisible: "一律顯示",
+        tourTryTitle: "換你試試",
+        tourTryBody: "按一下簾幕，隱藏它左側的圖示。",
+        tourShowTitle: "做得好",
+        tourShowBody: "圖示已隱藏。再按一下簾幕即可讓它們回來。",
+        tourDoneTitle: "就這樣",
+        tourDoneBody: "在簾幕上按右鍵可開啟選單。在設定中可以更改圖示，並讓它自動重新收起。",
+        tourNothingYet: "還沒有可隱藏的圖示：按住 ⌘ 將一個圖示拖到簾幕左側，然後再按一下。",
+        tourNext: "下一步",
+        tourSkip: "略過",
+        tourFinish: "開始吧",
+        tourReplay: "重新觀看導覽",
+        zoneLocked: "鎖頭：此圖示無法隱藏",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
+        dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左側。",
+        tourOpenFirst: "若要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 
     static let zhHK = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -770,5 +1085,26 @@ extension ForkMenuCurtainStrings {
         relaunchBody: "已授予取用權限。macOS 只會在 App 下次啟動時套用：請重新啟動 App，讓簾幕可以隱藏圖像。",
         relaunchNow: "立即重新啟動",
         relaunchLater: "稍後",
-        relaunchApp: "重新啟動 App")
+        relaunchApp: "重新啟動 App",
+        tourWelcomeTitle: "這是簾幕",
+        tourWelcomeBody: "這個圖示會收起你不需要一直看到的選單列圖示。",
+        tourZonesTitle: "兩個區域",
+        tourZonesBody: "簾幕左邊的所有圖示都會被隱藏。右邊的圖示一律保持顯示。如要移動圖示，請按住 ⌘ 並拖移。",
+        tourZoneHidden: "隱藏",
+        tourZoneVisible: "一律顯示",
+        tourTryTitle: "輪到你",
+        tourTryBody: "按一下簾幕，隱藏它左邊的圖示。",
+        tourShowTitle: "做得好",
+        tourShowBody: "圖示已隱藏。再按一下簾幕便可讓它們回來。",
+        tourDoneTitle: "就是這樣",
+        tourDoneBody: "在簾幕上按右鍵可開啟選單。在設定中可以更改圖示，並讓它自動重新收起。",
+        tourNothingYet: "仍未有可隱藏的圖示：按住 ⌘ 將一個圖示拖到簾幕左邊，然後再按一下。",
+        tourNext: "下一步",
+        tourSkip: "略過",
+        tourFinish: "開始吧",
+        tourReplay: "重新觀看導覽",
+        zoneLocked: "鎖頭：此圖示無法隱藏",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
+        dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左邊。",
+        tourOpenFirst: "如要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 }

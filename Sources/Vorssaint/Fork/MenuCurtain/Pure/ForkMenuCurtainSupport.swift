@@ -119,6 +119,12 @@ enum ForkMenuCurtainLayout {
         return hidden
     }
 
+    /// Whether this app's own icon sits left of Curtain's, in its row.
+    static func isOwnIconOnLeft(_ frame: CGRect, toggle: CGRect, display: CGRect) -> Bool {
+        frame.width > 0 && frame.midX >= display.minX && frame.midX <= display.maxX
+            && abs(frame.midY - toggle.midY) <= max(toggle.height, 8) && frame.midX < toggle.midX
+    }
+
     /// The sides remembered so far, updated with a new read. An app missing
     /// from the read (it timed out, or is on another display) keeps its side.
     static func remembering(_ read: [String: Bool], over earlier: [String: Bool]) -> [String: Bool] {
@@ -225,6 +231,29 @@ enum ForkMenuCurtainTrackedList {
             return record
         }
         return (updated, changed)
+    }
+
+    /// Who owns each menu bar item, as macOS recorded it in `menuItemLocations`:
+    /// an item's own bundle, or the binary of an app signed ad hoc, to its
+    /// record's app. An app whose icon comes from a helper with another name
+    /// (FortiClient's VPN under its agent) is found this way.
+    static func owners(_ list: [Any]) -> (bundles: [String: String], paths: [String: String]) {
+        var bundles: [String: String] = [:]
+        var paths: [String: String] = [:]
+        for entry in list {
+            guard let owner = bundle(of: entry), let record = entry as? [String: Any],
+                  let items = record["menuItemLocations"] as? [[String: Any]] else { continue }
+            for item in items {
+                if let id = (item["bundle"] as? [String: Any])?["_0"] as? String {
+                    bundles[id] = owner
+                }
+                if let binary = (item["adhocBinary"] as? [String: Any])?["_0"] as? [String: Any],
+                   let relative = binary["relative"] as? String, let url = URL(string: relative), url.isFileURL {
+                    paths[url.standardizedFileURL.path] = owner
+                }
+            }
+        }
+        return (bundles, paths)
     }
 
     /// The record's name for a running bundle: itself, or the app it lives

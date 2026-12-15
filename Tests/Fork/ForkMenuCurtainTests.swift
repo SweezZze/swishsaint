@@ -11,6 +11,8 @@ enum ForkMenuCurtainTests {
         geometry(suite)
         settings(suite)
         strings(suite)
+        tour(suite)
+        tourLayout(suite)
     }
 
     private static let display = CGRect(x: 0, y: 0, width: 1512, height: 982)
@@ -127,5 +129,98 @@ enum ForkMenuCurtainTests {
                      "the delays read in every language")
         suite.expect(Set(all.map(\.howToBody)).count >= AppLanguage.allCases.count - 1,
                      "Curtain is translated (only the two Chinese scripts of Taiwan and Hong Kong may share a text)")
+    }
+
+    private static func tour(_ suite: TestSuite) {
+        var state = ForkMenuCurtainTourState()
+        suite.expect(state.step == .welcome && state.next() && state.step == .zones && state.next()
+                        && state.step == .tryHide, "Next walks the steps in order")
+        state.toggled(hidden: false)
+        suite.expect(state.step == .tryHide, "a show while nothing is hidden does not move the tour")
+        state.toggled(hidden: true)
+        suite.expect(state.step == .tryShow, "the person's own click to hide moves on")
+        state.failed("nothing on the left")
+        suite.expect(state.step == .tryHide && state.note == "nothing on the left",
+                     "a hide that did not happen goes back to trying, saying why")
+        state.toggled(hidden: true)
+        suite.expect(state.step == .tryShow && state.note == nil, "trying again clears the note")
+        state.toggled(hidden: false)
+        suite.expect(state.step == .done, "the click that shows the icons again ends the practice")
+        suite.expect(!state.next(), "past the last step, the tour closes")
+
+        var early = ForkMenuCurtainTourState()
+        early.toggled(hidden: true)
+        suite.expect(early.step == .tryShow, "a click on the icon at the first step jumps to showing them again")
+        var calm = ForkMenuCurtainTourState()
+        calm.failed("x")
+        suite.expect(calm.step == .welcome && calm.note == nil, "a failure outside the practice changes nothing")
+        suite.expect(ForkMenuCurtainTourStep.allCases.count == 5, "five steps, five dots")
+    }
+
+    private static func tourLayout(_ suite: TestSuite) {
+        let zones = ForkMenuCurtainTourLayout.zones(items: [
+            item("left.app", 1000), item("far.left", 900), item("right.app", 1250),
+            item("other.row", 600, y: 500), item("other.display", 1700),
+        ], toggle: toggle, display: display)
+        suite.expect(zones.hidden.minX == 896 && zones.hidden.maxX == toggle.minX,
+                     "the hidden zone runs from the leftmost icon to Curtain's")
+        suite.expect(zones.visible.minX == toggle.maxX && zones.visible.maxX == 1278,
+                     "the visible zone runs from Curtain's icon to the rightmost one on this display")
+        suite.expect(zones.hidden.minY == toggle.minY && zones.hidden.height == toggle.height,
+                     "both zones sit on the menu bar row")
+
+        let empty = ForkMenuCurtainTourLayout.zones(items: [], toggle: toggle, display: display)
+        let shown = ForkMenuCurtainTourLayout.placeholderWidth + ForkMenuCurtainTourLayout.margin
+        suite.expect(empty.hidden.width == shown && empty.visible.width == shown,
+                     "with no icon read, each zone still shows")
+        let edge = CGRect(x: 30, y: 4, width: 31, height: 24)
+        let clamped = ForkMenuCurtainTourLayout.zones(items: [], toggle: edge, display: display)
+        suite.expect(clamped.hidden.minX == display.minX, "a zone never leaves the display")
+
+        let size = CGSize(width: 340, height: 160)
+        let origin = ForkMenuCurtainTourLayout.bubbleOrigin(size: size, under: toggle, display: display)
+        suite.expect(origin.y > toggle.maxY && abs(origin.x + size.width / 2 - toggle.midX) < 0.5,
+                     "the bubble sits under Curtain's icon, centered on it")
+        let right = CGRect(x: 1490, y: 4, width: 20, height: 24)
+        let kept = ForkMenuCurtainTourLayout.bubbleOrigin(size: size, under: right, display: display)
+        suite.expect(kept.x + size.width <= display.maxX, "near the edge, the bubble stays on screen")
+
+        let locked = ForkMenuCurtainTourLayout.locked(items: [
+            item("com.apple.controlcenter", 1000), item("own.app", 950), item("third.party", 900),
+            item("com.apple.controlcenter", 1300), item("own.app", 950, y: 500),
+        ], toggle: toggle, display: display)
+        suite.expect(locked == [CGRect(x: 1000, y: 4, width: 24, height: 24)],
+                     "only macOS's icons left of Curtain's get a padlock: this app's and others can be hidden")
+        suite.expect(ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 950, y: 4, width: 24, height: 24),
+                                                           toggle: toggle, display: display),
+                     "this app's own icon on the left is hidden by itself")
+        suite.expect(!ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 1300, y: 4, width: 24, height: 24),
+                                                            toggle: toggle, display: display),
+                     "this app's own icon on the right stays")
+
+        let ownersList: [Any] = [
+            ["location": ["bundle": ["_0": "com.vendor.App"]], "isAllowed": true,
+             "menuItemLocations": [["bundle": ["_0": "com.vendor.App.Helper"]]]],
+            ["location": ["bundle": ["_0": "com.local.tool"]], "isAllowed": true,
+             "menuItemLocations": [["adhocBinary": ["_0": ["relative": "file:///Users/x/My%20Tool.app/Contents/MacOS/tool"]]]]],
+        ]
+        let owners = ForkMenuCurtainTrackedList.owners(ownersList)
+        suite.expect(owners.bundles["com.vendor.App.Helper"] == "com.vendor.App",
+                     "a helper's icon is found under the app that lists it")
+        suite.expect(owners.paths["/Users/x/My Tool.app/Contents/MacOS/tool"] == "com.local.tool",
+                     "an app signed ad hoc is found by its binary")
+
+        let moved = CGRect(x: toggle.minX + 30, y: toggle.minY, width: toggle.width, height: toggle.height)
+        let slid = ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: moved)
+        suite.expect(slid.first?.frame.minX == 1030, "the icons read slide with Curtain's icon while the row makes room")
+        suite.expect(ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: toggle)
+                        .first?.frame.minX == 1000, "a row that did not move stays as read")
+
+        suite.expect(ForkMenuCurtainTourLayout.isOnMenuBar(CGPoint(x: 700, y: 10), toggle: toggle, display: display),
+                     "a press on the menu bar lights the zones")
+        suite.expect(!ForkMenuCurtainTourLayout.isOnMenuBar(CGPoint(x: 700, y: 300), toggle: toggle, display: display),
+                     "a ⌘-click in a window does not")
+        suite.expect(!ForkMenuCurtainTourLayout.isOnMenuBar(CGPoint(x: 1700, y: 10), toggle: toggle, display: display),
+                     "nor one on another display's menu bar")
     }
 }
