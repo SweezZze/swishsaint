@@ -902,7 +902,7 @@ final class NotchService: ObservableObject {
                                      timerMode: NotchTimerService.shared.session.hasSession
                                         ? NotchTimerService.shared.session.mode : NotchTimerSupport.savedMode(),
                                      agentsHeight: module == .agents && !detail && !panel
-                                        ? agentsContentHeight(width: geometry.contentWidth) : nil)
+                                        ? ForkPullRequestCard.pageHeight(agentsContentHeight(width: geometry.contentWidth)) : nil) // FORK(notch-agents-pr2)
     }
 
     /// The AI page is as tall as the cards it shows; nil while the logs are

@@ -122,6 +122,8 @@ FORK_SOURCES+=(Sources/Vorssaint/Fork/Glance/Pure/*.swift Sources/Vorssaint/Fork
 FORK_SOURCES+=(Sources/Vorssaint/Fork/Transcribe/Pure/*.swift)
 # Curtain: its pure folder.
 FORK_SOURCES+=(Sources/Vorssaint/Fork/MenuCurtain/Pure/*.swift)
+# Pull requests: its pure folder.
+FORK_SOURCES+=(Sources/Vorssaint/Fork/PullRequests/Pure/*.swift)
 shopt -u nullglob
 
 # La liste officielle : les lignes Sources/… du bloc TEST_SOURCES=( … ) de build.sh.

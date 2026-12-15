@@ -32,6 +32,7 @@ enum ForkSettingsPages {
             item(.fileTranscription, language: language),
             item(.macBackup, language: language),
             item(.menuCurtain, language: language),
+            item(.pullRequests, language: language),
         ], app: [ForkExtrasSettings.directoryItem(language: language)])
     }
 
@@ -62,6 +63,7 @@ extension ForkFeature {
         case .glanceFocus: return "glance-focus"
         case .fileTranscription: return "file-transcription"
         case .menuCurtain: return "menu-curtain"
+        case .pullRequests: return "pull-requests"
         }
     }
 
@@ -102,6 +104,8 @@ extension ForkFeature {
             let curtain = ForkMenuCurtainStrings.strings(language)
             return [text.curtainSummary, curtain.howToTitle, curtain.iconTitle, curtain.rehideTitle,
                     ForkMenuCurtainStrings.enUS.title, "menu bar", "hidden bar", "ice", "bartender"]
+        case .pullRequests:
+            return [text.pullRequestsSummary, "github", "pull request", "pr", "merge", "ci"]
         }
     }
 }
@@ -182,6 +186,8 @@ struct ForkFeatureSettingsPage: View {
             ForkTranscribeSettingsView()
         case .menuCurtain:
             ForkMenuCurtainSettingsView()
+        case .pullRequests:
+            ForkPullRequestSettingsView()
         }
     }
 }
