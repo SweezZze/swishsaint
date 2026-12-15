@@ -113,14 +113,14 @@ final class ForkMenuCurtain: NSObject {
                     if !self.relaunchOffered { self.explain(self.text.needsWrite) }
                 } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
                     UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
-                    self.explain(self.text.firstHint)
+                    self.startTour()
                 }
             }
         } else if !UserDefaults.standard.bool(forKey: ForkDefaultsKey.menuCurtainHintShown) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
                 guard let self, self.item != nil else { return }
                 UserDefaults.standard.set(true, forKey: ForkDefaultsKey.menuCurtainHintShown)
-                self.explain(self.text.firstHint)
+                self.startTour()
             }
         }
     }
@@ -156,6 +156,7 @@ final class ForkMenuCurtain: NSObject {
             }
         // Clicks are only watched while « click on an empty spot » is on.
         if settings.emptyClick { ForkMenuCurtainClickTap.start() }
+        ForkMenuCurtainDragHint.shared.start(geometry: tourGeometry())
     }
 
     private func uninstall() {
@@ -170,6 +171,8 @@ final class ForkMenuCurtain: NSObject {
         accessibilityObserver = nil
         popover?.close()
         popover = nil
+        ForkMenuCurtainTour.shared.close()
+        ForkMenuCurtainDragHint.shared.stop()
         if let item { NSStatusBar.system.removeStatusItem(item) }
         item = nil
     }
@@ -237,6 +240,27 @@ final class ForkMenuCurtain: NSObject {
         button.toolTip = text.tooltip
     }
 
+    /// The guided tour, from the settings page: only while the icon is there.
+    static func showTour() {
+        shared.startTour()
+    }
+
+    static var canShowTour: Bool { shared.item != nil }
+
+    private func startTour() {
+        guard item != nil else { return }
+        popover?.close()
+        ForkMenuCurtainTour.shared.start(geometry: tourGeometry())
+    }
+
+    /// The icon and its display as the tour and the zones read them.
+    private func tourGeometry() -> ForkMenuCurtainTour.Geometry {
+        { [weak self] () -> (toggle: CGRect, display: CGRect)? in
+            guard let place = self?.toggleGeometry() else { return nil }
+            return (toggle: place.frame, display: place.display)
+        }
+    }
+
     /// A short note under the icon, gone at the next click.
     private func explain(_ message: String) {
         guard let button = item?.button, button.window != nil else { return }
@@ -262,6 +286,7 @@ final class ForkMenuCurtain: NSObject {
         rehideTimer = nil
         wantsHidden = hidden
         updateIcon()
+        if byPerson { ForkMenuCurtainTour.shared.toggled(hidden: hidden) }
         if hidden {
             hide(explaining: byPerson)
         } else {
@@ -360,7 +385,12 @@ final class ForkMenuCurtain: NSObject {
     private func fail(_ message: String?) {
         wantsHidden = false
         updateIcon()
-        if let message { explain(message) }
+        if ForkMenuCurtainTour.shared.isActive, let message {
+            // The tour's bubble says it, in place of a note on top of it.
+            ForkMenuCurtainTour.shared.failed(message == text.firstHint ? text.tourNothingYet : message)
+        } else if let message {
+            explain(message)
+        }
     }
 
     /// The list's name for a running bundle: itself, the app it lives in by
