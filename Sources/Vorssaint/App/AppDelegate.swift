@@ -11,7 +11,6 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
     var configuredFeatureKeys: Set<String> = []
     private var statusController: StatusItemController!
-    var forkStatusController: StatusItemController? { statusController } // FORK(curtain-own-icon)
     private let popover = NSPopover()
     private var popoverDismissMonitor: Any?
     private var popoverLocalDismissMonitor: Any?

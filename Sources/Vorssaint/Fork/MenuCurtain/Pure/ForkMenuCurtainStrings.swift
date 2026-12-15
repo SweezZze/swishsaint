@@ -68,7 +68,6 @@ struct ForkMenuCurtainStrings {
     let tourSkip: String
     let tourFinish: String
     let tourReplay: String
-    let zoneLocked: String
     let tourLockedNote: String
     let dragClosed: String
     let tourOpenFirst: String
@@ -165,8 +164,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Skip",
         tourFinish: "Let’s go",
         tourReplay: "Replay the guided tour",
-        zoneLocked: "Padlock: this icon can’t be hidden",
-        tourLockedNote: "macOS's own icons (Bluetooth, Wi-Fi, sound…) cannot be hidden here: macOS only lets you remove them in System Settings › Control Center. They carry a padlock.",
+        tourLockedNote: "The clock and Control Center always stay: macOS keeps them on the far right.",
         dragClosed: "Curtain is closed: click its icon to open it, then put your icons on its left.",
         tourOpenFirst: "To put away a new icon, Curtain must be open: click its icon first so the hidden icons show, then drag the new one next to them.")
 
@@ -232,8 +230,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Pular",
         tourFinish: "Vamos lá",
         tourReplay: "Rever o tour guiado",
-        zoneLocked: "Cadeado: este ícone não pode ser ocultado",
-        tourLockedNote: "Os ícones do próprio macOS (Bluetooth, Wi-Fi, som…) não podem ser ocultados aqui: o macOS só permite removê-los em Ajustes do Sistema › Central de Controle. Eles têm um cadeado.",
+        tourLockedNote: "O relógio e a Central de Controle sempre ficam visíveis: o macOS os mantém na extrema direita.",
         dragClosed: "O Cortina está fechado: clique no ícone dele para abri-lo e depois coloque seus ícones à esquerda.",
         tourOpenFirst: "Para guardar um novo ícone, o Cortina precisa estar aberto: clique primeiro no ícone dele para mostrar os ícones ocultos e arraste o novo para perto deles.")
 
@@ -299,8 +296,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Geç",
         tourFinish: "Başlayalım",
         tourReplay: "Rehberli turu yeniden izle",
-        zoneLocked: "Kilit: bu simge gizlenemez",
-        tourLockedNote: "macOS'in kendi simgeleri (Bluetooth, Wi-Fi, ses…) burada gizlenemez: macOS bunları yalnızca Sistem Ayarları › Denetim Merkezi'nden kaldırmanıza izin verir. Üzerlerinde bir kilit bulunur.",
+        tourLockedNote: "Saat ve Denetim Merkezi her zaman görünür kalır: macOS onları en sağda tutar.",
         dragClosed: "Perde kapalı: açmak için simgesine tıklayın, sonra simgelerinizi soluna yerleştirin.",
         tourOpenFirst: "Yeni bir simgeyi saklamak için Perde açık olmalı: gizli simgelerin görünmesi için önce simgesine tıklayın, sonra yenisini yanlarına sürükleyin.")
 
@@ -366,8 +362,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Пропустить",
         tourFinish: "Поехали",
         tourReplay: "Пройти обучение ещё раз",
-        zoneLocked: "Замок: этот значок нельзя скрыть",
-        tourLockedNote: "Собственные значки macOS (Bluetooth, Wi-Fi, звук…) здесь скрыть нельзя: macOS позволяет убрать их только в Системных настройках › Пункт управления. На них стоит замок.",
+        tourLockedNote: "Часы и Пункт управления всегда остаются: macOS держит их справа.",
         dragClosed: "Шторка закрыта: нажмите на её значок, чтобы открыть, затем поместите значки слева от неё.",
         tourOpenFirst: "Чтобы убрать новый значок, Шторка должна быть открыта: сначала нажмите на её значок, чтобы показать скрытые значки, затем перетащите новый к ним.")
 
@@ -433,8 +428,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Omitir",
         tourFinish: "Vamos",
         tourReplay: "Repetir la visita guiada",
-        zoneLocked: "Candado: este icono no se puede ocultar",
-        tourLockedNote: "Los iconos propios de macOS (Bluetooth, Wi-Fi, sonido…) no se pueden ocultar aquí: macOS solo deja quitarlos en Ajustes del Sistema › Centro de control. Llevan un candado.",
+        tourLockedNote: "El reloj y el Centro de control siempre se quedan: macOS los mantiene a la derecha del todo.",
         dragClosed: "Cortina está cerrada: haz clic en su icono para abrirla y luego coloca tus iconos a su izquierda.",
         tourOpenFirst: "Para guardar un icono nuevo, Cortina tiene que estar abierta: haz clic primero en su icono para que se vean los iconos ocultos y arrastra el nuevo junto a ellos.")
 
@@ -500,8 +494,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Preskočiť",
         tourFinish: "Poďme na to",
         tourReplay: "Znova prejsť prehliadku",
-        zoneLocked: "Zámok: túto ikonu nemožno skryť",
-        tourLockedNote: "Vlastné ikony macOS (Bluetooth, Wi-Fi, zvuk…) tu nemožno schovať: macOS ich dovolí odstrániť len v Systémových nastaveniach › Ovládacie centrum. Majú zámok.",
+        tourLockedNote: "Hodiny a Ovládacie centrum zostávajú vždy: macOS ich drží úplne vpravo.",
         dragClosed: "Opona je zatvorená: kliknutím na jej ikonu ju otvorte a potom umiestnite ikony naľavo od nej.",
         tourOpenFirst: "Ak chcete schovať novú ikonu, Opona musí byť otvorená: najprv kliknite na jej ikonu, aby sa ukázali skryté ikony, a potom k nim presuňte novú.")
 
@@ -567,8 +560,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Überspringen",
         tourFinish: "Los geht’s",
         tourReplay: "Rundgang erneut ansehen",
-        zoneLocked: "Schloss: Dieses Symbol lässt sich nicht ausblenden",
-        tourLockedNote: "Die eigenen Symbole von macOS (Bluetooth, WLAN, Ton…) lassen sich hier nicht ausblenden: macOS erlaubt das nur in den Systemeinstellungen › Kontrollzentrum. Sie tragen ein Schloss.",
+        tourLockedNote: "Uhr und Kontrollzentrum bleiben immer: macOS hält sie ganz rechts.",
         dragClosed: "Der Vorhang ist geschlossen: Klicke auf sein Symbol, um ihn zu öffnen, und lege deine Symbole dann links davon ab.",
         tourOpenFirst: "Um ein neues Symbol wegzuräumen, muss der Vorhang offen sein: Klicke zuerst auf sein Symbol, damit die ausgeblendeten Symbole erscheinen, und ziehe das neue dann daneben.")
 
@@ -634,8 +626,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Passer",
         tourFinish: "C’est parti",
         tourReplay: "Revoir la visite guidée",
-        zoneLocked: "Cadenas : cette icône ne peut pas être cachée",
-        tourLockedNote: "Les icônes de macOS (Bluetooth, Wi-Fi, son…) ne peuvent pas être cachées ici : macOS ne laisse les retirer que dans Réglages Système › Centre de contrôle. Elles portent un cadenas.",
+        tourLockedNote: "L’horloge et le Centre de contrôle restent toujours : macOS les garde tout à droite.",
         dragClosed: "Le Rideau est fermé : clique sur son icône pour l’ouvrir, puis range tes icônes à sa gauche.",
         tourOpenFirst: "Pour ranger une nouvelle icône, le Rideau doit être ouvert : clique d’abord sur son icône pour voir les icônes cachées, puis glisse la nouvelle à côté d’elles.")
 
@@ -701,8 +692,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Salta",
         tourFinish: "Iniziamo",
         tourReplay: "Rivedi la visita guidata",
-        zoneLocked: "Lucchetto: questa icona non si può nascondere",
-        tourLockedNote: "Le icone di macOS (Bluetooth, Wi-Fi, suono…) non si possono nascondere qui: macOS consente di rimuoverle solo in Impostazioni di Sistema › Centro di Controllo. Hanno un lucchetto.",
+        tourLockedNote: "L’orologio e il Centro di Controllo restano sempre: macOS li tiene all’estrema destra.",
         dragClosed: "Tendina è chiusa: fai clic sulla sua icona per aprirla, poi metti le tue icone alla sua sinistra.",
         tourOpenFirst: "Per mettere via una nuova icona, Tendina deve essere aperta: fai prima clic sulla sua icona per vedere le icone nascoste, poi trascina la nuova accanto a loro.")
 
@@ -768,8 +758,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "スキップ",
         tourFinish: "始めましょう",
         tourReplay: "ガイドツアーをもう一度見る",
-        zoneLocked: "鍵：このアイコンは隠せません",
-        tourLockedNote: "macOS 自身のアイコン（Bluetooth、Wi-Fi、サウンドなど）はここでは隠せません。macOS では「システム設定 › コントロールセンター」でしか取り除けません。鍵マークが付いています。",
+        tourLockedNote: "時計とコントロールセンターは常に表示されます。macOS が右端に固定しています。",
         dragClosed: "カーテンは閉じています。アイコンをクリックして開いてから、アイコンを左側に置いてください。",
         tourOpenFirst: "新しいアイコンをしまうには、カーテンを開いておく必要があります。まずカーテンのアイコンをクリックして隠れたアイコンを表示し、その隣に新しいアイコンをドラッグします。")
 
@@ -835,8 +824,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "건너뛰기",
         tourFinish: "시작하기",
         tourReplay: "가이드 투어 다시 보기",
-        zoneLocked: "자물쇠: 이 아이콘은 숨길 수 없습니다",
-        tourLockedNote: "macOS 자체 아이콘(Bluetooth, Wi-Fi, 사운드 등)은 여기서 숨길 수 없습니다. macOS는 시스템 설정 › 제어 센터에서만 제거할 수 있게 합니다. 자물쇠 표시가 붙어 있습니다.",
+        tourLockedNote: "시계와 제어 센터는 항상 표시됩니다. macOS가 맨 오른쪽에 고정합니다.",
         dragClosed: "커튼이 닫혀 있습니다. 아이콘을 클릭해 연 다음, 아이콘을 왼쪽에 놓으세요.",
         tourOpenFirst: "새 아이콘을 넣으려면 커튼이 열려 있어야 합니다. 먼저 커튼 아이콘을 클릭해 숨긴 아이콘을 보이게 한 뒤, 새 아이콘을 그 옆으로 드래그하세요.")
 
@@ -902,8 +890,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "Пропустити",
         tourFinish: "Почнімо",
         tourReplay: "Пройти екскурсію ще раз",
-        zoneLocked: "Замок: цей значок не можна приховати",
-        tourLockedNote: "Власні значки macOS (Bluetooth, Wi-Fi, звук…) тут сховати не можна: macOS дозволяє прибрати їх лише в Системних параметрах › Центр керування. На них є замок.",
+        tourLockedNote: "Годинник і Центр керування залишаються завжди: macOS тримає їх праворуч.",
         dragClosed: "Шторку закрито: натисніть її значок, щоб відкрити, потім розмістіть значки ліворуч від неї.",
         tourOpenFirst: "Щоб прибрати новий значок, Шторка має бути відкрита: спершу натисніть її значок, щоб показати приховані значки, потім перетягніть новий до них.")
 
@@ -969,8 +956,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "跳过",
         tourFinish: "开始吧",
         tourReplay: "重新查看引导",
-        zoneLocked: "锁：此图标无法隐藏",
-        tourLockedNote: "macOS 自带的图标（蓝牙、Wi-Fi、声音等）无法在这里隐藏：macOS 只允许在“系统设置 › 控制中心”中移除它们。它们带有锁形标记。",
+        tourLockedNote: "时钟和控制中心始终保留：macOS 将它们固定在最右侧。",
         dragClosed: "幕帘已收起：点按它的图标将其打开，然后把图标放到它的左侧。",
         tourOpenFirst: "要收起新的图标，幕帘必须处于打开状态：先点按它的图标显示已隐藏的图标，再把新图标拖到它们旁边。")
 
@@ -1036,8 +1022,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "略過",
         tourFinish: "開始吧",
         tourReplay: "重新觀看導覽",
-        zoneLocked: "鎖頭：此圖示無法隱藏",
-        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
+        tourLockedNote: "時鐘和控制中心一律保留：macOS 將它們固定在最右側。",
         dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左側。",
         tourOpenFirst: "若要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 
@@ -1103,8 +1088,7 @@ extension ForkMenuCurtainStrings {
         tourSkip: "略過",
         tourFinish: "開始吧",
         tourReplay: "重新觀看導覽",
-        zoneLocked: "鎖頭：此圖示無法隱藏",
-        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
+        tourLockedNote: "時鐘和控制中心一律保留：macOS 將它們固定在最右邊。",
         dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左邊。",
         tourOpenFirst: "如要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 }

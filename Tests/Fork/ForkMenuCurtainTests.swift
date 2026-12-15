@@ -185,18 +185,12 @@ enum ForkMenuCurtainTests {
         let kept = ForkMenuCurtainTourLayout.bubbleOrigin(size: size, under: right, display: display)
         suite.expect(kept.x + size.width <= display.maxX, "near the edge, the bubble stays on screen")
 
-        let locked = ForkMenuCurtainTourLayout.locked(items: [
-            item("com.apple.controlcenter", 1000), item("own.app", 950), item("third.party", 900),
-            item("com.apple.controlcenter", 1300), item("own.app", 950, y: 500),
-        ], toggle: toggle, display: display)
-        suite.expect(locked == [CGRect(x: 1000, y: 4, width: 24, height: 24)],
-                     "only macOS's icons left of Curtain's get a padlock: this app's and others can be hidden")
-        suite.expect(ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 950, y: 4, width: 24, height: 24),
+        let left = [item("com.apple.controlcenter", 1000)]
+        suite.expect(ForkMenuCurtainLayout.hasIconsOnLeft(left, toggle: toggle, display: display),
+                     "a macOS icon left of Curtain's counts: the spacer pushes it away")
+        suite.expect(!ForkMenuCurtainLayout.hasIconsOnLeft([item("com.apple.controlcenter", 1300), item("a.app", 900, y: 500)],
                                                            toggle: toggle, display: display),
-                     "this app's own icon on the left is hidden by itself")
-        suite.expect(!ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 1300, y: 4, width: 24, height: 24),
-                                                            toggle: toggle, display: display),
-                     "this app's own icon on the right stays")
+                     "icons on the right or in another row do not")
 
         let moved = CGRect(x: toggle.minX + 30, y: toggle.minY, width: toggle.width, height: toggle.height)
         let slid = ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: moved)

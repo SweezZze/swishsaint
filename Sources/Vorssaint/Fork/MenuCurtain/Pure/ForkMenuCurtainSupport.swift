@@ -119,10 +119,13 @@ enum ForkMenuCurtainLayout {
         return hidden
     }
 
-    /// Whether this app's own icon sits left of Curtain's, in its row.
-    static func isOwnIconOnLeft(_ frame: CGRect, toggle: CGRect, display: CGRect) -> Bool {
-        frame.width > 0 && frame.midX >= display.minX && frame.midX <= display.maxX
-            && abs(frame.midY - toggle.midY) <= max(toggle.height, 8) && frame.midX < toggle.midX
+    /// Whether any icon sits left of Curtain's in its row, macOS's own included.
+    static func hasIconsOnLeft(_ items: [ForkMenuCurtainItem], toggle: CGRect, display: CGRect) -> Bool {
+        items.contains { item in
+            let frame = item.frame
+            return frame.width > 0 && frame.midX >= display.minX && frame.midX <= display.maxX
+                && abs(frame.midY - toggle.midY) <= max(toggle.height, 8) && frame.maxX <= toggle.minX + 1
+        }
     }
 
     /// The sides remembered so far, updated with a new read. An app missing

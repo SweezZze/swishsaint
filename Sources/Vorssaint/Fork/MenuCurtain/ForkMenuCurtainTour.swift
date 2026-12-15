@@ -155,8 +155,6 @@ final class ForkMenuCurtainTour {
         let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
         model.hiddenZone = Self.local(zones.hidden, in: place.display)
         model.visibleZone = Self.local(zones.visible, in: place.display)
-        model.locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display)
-            .map { Self.local($0, in: place.display) }
         layout()
     }
 
@@ -224,7 +222,6 @@ final class ForkMenuCurtainTourModel: ObservableObject {
     @Published var toggle = CGRect.zero
     @Published var hiddenZone: CGRect?
     @Published var visibleZone: CGRect?
-    @Published var locked: [CGRect] = []
     var onNext: (() -> Void)?
     var onSkip: (() -> Void)?
 
@@ -282,7 +279,7 @@ private struct ForkMenuCurtainTourOverlay: View {
                 .frame(width: model.display.width, height: model.display.height)
             if showsZones {
                 ForkMenuCurtainZoneMarks(hidden: model.hiddenZone, visible: model.visibleZone,
-                                         locked: model.locked, text: model.text)
+                                         text: model.text)
                     .transition(.opacity)
             } else {
                 ForkMenuCurtainRipple(tint: .accentColor)
@@ -358,8 +355,6 @@ final class ForkMenuCurtainDimView: NSView {
 struct ForkMenuCurtainZoneMarks: View {
     let hidden: CGRect?
     let visible: CGRect?
-    /// Icons in the hidden zone that stay all the same, each with a padlock.
-    var locked: [CGRect] = []
     var toggle: CGRect?
     var closed = false
     let text: ForkMenuCurtainStrings
@@ -375,25 +370,11 @@ struct ForkMenuCurtainZoneMarks: View {
                         symbol: closed ? "hand.tap.fill" : "eye.slash.fill",
                         tint: closed ? ForkMenuCurtainTint.closed : ForkMenuCurtainTint.hidden,
                         under: hidden, row: 0)
-                if !locked.isEmpty {
-                    caption(text.zoneLocked, symbol: "lock.fill", tint: Color(white: 0.45), under: hidden, row: 1,
-                            small: true)
-                }
             }
             if let visible, visible.width > 0 {
                 zone(visible, tint: ForkMenuCurtainTint.visible)
                 caption(text.tourZoneVisible, symbol: "eye.fill", tint: ForkMenuCurtainTint.visible,
                         under: visible, row: 0)
-            }
-            ForEach(Array(locked.enumerated()), id: \.offset) { _, icon in
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 7, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 13, height: 13)
-                    .background(Color(white: 0.45), in: Circle())
-                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.3), radius: 2)
-                    .position(x: icon.maxX - 3, y: icon.maxY - 4)
             }
             if closed, let toggle {
                 ForkMenuCurtainRipple(tint: ForkMenuCurtainTint.hidden)
@@ -406,7 +387,6 @@ struct ForkMenuCurtainZoneMarks: View {
         .offset(y: shown ? 0 : -4)
         .animation(Self.motion, value: hidden)
         .animation(Self.motion, value: visible)
-        .animation(Self.motion, value: locked)
         .animation(.easeInOut(duration: 0.25), value: closed)
         .onAppear { withAnimation(.easeOut(duration: 0.22)) { shown = true } }
     }
@@ -468,7 +448,7 @@ private struct ForkMenuCurtainTourBubble: View {
                             .font(.caption)
                             .foregroundStyle(ForkMenuCurtainTint.hidden)
                             .fixedSize(horizontal: false, vertical: true)
-                        Label(model.text.tourLockedNote, systemImage: "lock.fill")
+                        Label(model.text.tourLockedNote, systemImage: "clock")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

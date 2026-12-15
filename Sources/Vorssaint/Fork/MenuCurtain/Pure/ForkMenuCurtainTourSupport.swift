@@ -77,14 +77,6 @@ enum ForkMenuCurtainTourLayout {
 
     /// The icons left of the toggle that stay whatever their side: macOS's
     /// own (no switch of their own) and this app's (the toggle is one of them).
-    /// macOS's own icons on the hidden side: they have no switch, so they stay.
-    static func locked(items: [ForkMenuCurtainItem], toggle: CGRect, display: CGRect) -> [CGRect] {
-        items.filter { item in
-            ForkMenuCurtainLayout.systemOwners.contains(item.bundleID)
-                && inRow(item.frame, toggle: toggle, display: display) && item.frame.midX < toggle.midX
-        }.map(\.frame)
-    }
-
     /// The icons as read a moment ago, slid with the toggle since: macOS
     /// moves the whole row to make room for an icon being dragged.
     static func following(_ items: [ForkMenuCurtainItem], readWith old: CGRect,

@@ -141,16 +141,15 @@ final class ForkMenuCurtainDragHint {
         let items = readToggle.map { ForkMenuCurtainTourLayout.following(self.items, readWith: $0, now: place.toggle) }
             ?? []
         let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
-        let locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display)
-        show(zones, locked: locked, place: place)
+        show(zones, place: place)
     }
 
-    private func show(_ zones: (hidden: CGRect, visible: CGRect), locked: [CGRect],
+    private func show(_ zones: (hidden: CGRect, visible: CGRect),
                       place: (toggle: CGRect, display: CGRect)) {
         let text = ForkMenuCurtainStrings.strings(L10n.shared.language)
         let local = { (rect: CGRect) in rect.offsetBy(dx: -place.display.minX, dy: -place.display.minY) }
         let marks = ForkMenuCurtainZoneMarks(hidden: local(zones.hidden), visible: local(zones.visible),
-                                             locked: locked.map(local), toggle: local(place.toggle),
+                                             toggle: local(place.toggle),
                                              closed: ForkMenuCurtain.isClosed, text: text)
         let frame = ForkMenuCurtainTour.cocoa(place.display)
         if let panel, let host {
