@@ -84,6 +84,8 @@ final class ForkMenuCurtainDragHint {
         if let runLoopSource { PointerTapRunLoop.remove(runLoopSource, invalidating: tap) }
         geometry = nil
         pressed = false
+        items = []
+        readToggle = nil
         timer?.invalidate()
         timer = nil
         hide()
@@ -104,6 +106,11 @@ final class ForkMenuCurtainDragHint {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
             guard let self, self.pressed else { return }
+            // A release the tap missed (it was paused): the button says so.
+            guard NSEvent.pressedMouseButtons & 1 != 0 else {
+                self.release()
+                return
+            }
             self.redraw()
             if ProcessInfo.processInfo.systemUptime - self.lastRead > 0.5 { self.read() }
         }

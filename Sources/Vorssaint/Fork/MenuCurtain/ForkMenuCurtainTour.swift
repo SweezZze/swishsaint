@@ -29,9 +29,11 @@ final class ForkMenuCurtainTour {
 
     private init() {}
 
-    func start(geometry: @escaping Geometry) {
+    /// False when Curtain's icon has no place on screen to point at.
+    @discardableResult
+    func start(geometry: @escaping Geometry) -> Bool {
         close()
-        guard let place = geometry() else { return }
+        guard let place = geometry() else { return false }
         self.geometry = geometry
         model.state = ForkMenuCurtainTourState()
         model.text = ForkMenuCurtainStrings.strings(L10n.shared.language)
@@ -76,6 +78,7 @@ final class ForkMenuCurtainTour {
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.layout() })
+        return true
     }
 
     func close() {

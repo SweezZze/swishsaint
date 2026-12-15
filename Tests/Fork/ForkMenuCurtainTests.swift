@@ -198,6 +198,18 @@ enum ForkMenuCurtainTests {
                                                             toggle: toggle, display: display),
                      "this app's own icon on the right stays")
 
+        let ownersList: [Any] = [
+            ["location": ["bundle": ["_0": "com.vendor.App"]], "isAllowed": true,
+             "menuItemLocations": [["bundle": ["_0": "com.vendor.App.Helper"]]]],
+            ["location": ["bundle": ["_0": "com.local.tool"]], "isAllowed": true,
+             "menuItemLocations": [["adhocBinary": ["_0": ["relative": "file:///Users/x/My%20Tool.app/Contents/MacOS/tool"]]]]],
+        ]
+        let owners = ForkMenuCurtainTrackedList.owners(ownersList)
+        suite.expect(owners.bundles["com.vendor.App.Helper"] == "com.vendor.App",
+                     "a helper's icon is found under the app that lists it")
+        suite.expect(owners.paths["/Users/x/My Tool.app/Contents/MacOS/tool"] == "com.local.tool",
+                     "an app signed ad hoc is found by its binary")
+
         let moved = CGRect(x: toggle.minX + 30, y: toggle.minY, width: toggle.width, height: toggle.height)
         let slid = ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: moved)
         suite.expect(slid.first?.frame.minX == 1030, "the icons read slide with Curtain's icon while the row makes room")
