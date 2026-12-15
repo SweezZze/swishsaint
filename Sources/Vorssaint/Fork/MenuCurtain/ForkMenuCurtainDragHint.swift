@@ -23,8 +23,12 @@ final class ForkMenuCurtainDragHint {
     private var geometry: ForkMenuCurtainTour.Geometry?
     private var panel: NSPanel?
     private var host: NSHostingView<ForkMenuCurtainZoneMarks>?
-    /// The zones last read, shown at once at the next press while a fresh read comes.
-    private var lastZones: (hidden: CGRect, visible: CGRect)?
+    /// The icons last read and where Curtain's icon was then: shown at once
+    /// at the next press, slid along with the row, while fresh reads come.
+    private var items: [ForkMenuCurtainItem] = []
+    private var readToggle: CGRect?
+    private var lastRead = 0.0
+    private var timer: Timer?
     private var pressed = false
     private var generation = 0
 
@@ -80,6 +84,8 @@ final class ForkMenuCurtainDragHint {
         if let runLoopSource { PointerTapRunLoop.remove(runLoopSource, invalidating: tap) }
         geometry = nil
         pressed = false
+        timer?.invalidate()
+        timer = nil
         hide()
     }
 
@@ -91,18 +97,15 @@ final class ForkMenuCurtainDragHint {
         else { return }
         pressed = true
         generation += 1
-        if let lastZones { show(lastZones, place: place) }
-        let current = generation
-        guard AXIsProcessTrusted() else {
-            show(ForkMenuCurtainTourLayout.zones(items: [], toggle: place.toggle, display: place.display), place: place)
-            return
-        }
-        ForkMenuCurtainInventory.snapshot { [weak self] snapshot in
-            guard let self, self.pressed, self.generation == current, let place = self.geometry?() else { return }
-            let zones = ForkMenuCurtainTourLayout.zones(items: snapshot.items, toggle: place.toggle,
-                                                        display: place.display)
-            self.lastZones = zones
-            self.show(zones, place: place)
+        redraw()
+        read()
+        // macOS slides the whole row, Curtain's icon with it, to make room
+        // for the icon held: the zones follow it while the press lasts.
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
+            guard let self, self.pressed else { return }
+            self.redraw()
+            if ProcessInfo.processInfo.systemUptime - self.lastRead > 0.5 { self.read() }
         }
     }
 
@@ -110,21 +113,45 @@ final class ForkMenuCurtainDragHint {
         guard pressed else { return }
         pressed = false
         generation += 1
+        timer?.invalidate()
+        timer = nil
         // The icon lands a moment after the release: the zones stay that long.
         let current = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self, self.generation == current, !self.pressed else { return }
             self.hide()
-            // Icons may have moved: the next press reads them again.
-            self.lastZones = nil
         }
     }
 
-    private func show(_ zones: (hidden: CGRect, visible: CGRect), place: (toggle: CGRect, display: CGRect)) {
+    /// Reads the icons around Curtain's, off the main thread.
+    private func read() {
+        lastRead = ProcessInfo.processInfo.systemUptime
+        guard AXIsProcessTrusted() else { return }
+        let current = generation
+        ForkMenuCurtainInventory.snapshot { [weak self] snapshot in
+            guard let self, self.pressed, self.generation == current, let place = self.geometry?() else { return }
+            self.items = snapshot.items
+            self.readToggle = place.toggle
+            self.redraw()
+        }
+    }
+
+    private func redraw() {
+        guard let place = geometry?() else { return }
+        let items = readToggle.map { ForkMenuCurtainTourLayout.following(self.items, readWith: $0, now: place.toggle) }
+            ?? []
+        let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
+        let locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display,
+                                                      own: Bundle.main.bundleIdentifier)
+        show(zones, locked: locked, place: place)
+    }
+
+    private func show(_ zones: (hidden: CGRect, visible: CGRect), locked: [CGRect],
+                      place: (toggle: CGRect, display: CGRect)) {
         let text = ForkMenuCurtainStrings.strings(L10n.shared.language)
-        let marks = ForkMenuCurtainZoneMarks(hidden: zones.hidden.offsetBy(dx: -place.display.minX, dy: -place.display.minY),
-                                             visible: zones.visible.offsetBy(dx: -place.display.minX, dy: -place.display.minY),
-                                             text: text)
+        let local = { (rect: CGRect) in rect.offsetBy(dx: -place.display.minX, dy: -place.display.minY) }
+        let marks = ForkMenuCurtainZoneMarks(hidden: local(zones.hidden), visible: local(zones.visible),
+                                             locked: locked.map(local), text: text)
         let frame = ForkMenuCurtainTour.cocoa(place.display)
         if let panel, let host {
             host.rootView = marks

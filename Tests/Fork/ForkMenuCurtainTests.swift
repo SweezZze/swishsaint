@@ -185,6 +185,19 @@ enum ForkMenuCurtainTests {
         let kept = ForkMenuCurtainTourLayout.bubbleOrigin(size: size, under: right, display: display)
         suite.expect(kept.x + size.width <= display.maxX, "near the edge, the bubble stays on screen")
 
+        let locked = ForkMenuCurtainTourLayout.locked(items: [
+            item("com.apple.controlcenter", 1000), item("own.app", 950), item("third.party", 900),
+            item("com.apple.controlcenter", 1300), item("own.app", 950, y: 500),
+        ], toggle: toggle, display: display, own: "own.app")
+        suite.expect(locked == [CGRect(x: 1000, y: 4, width: 24, height: 24), CGRect(x: 950, y: 4, width: 24, height: 24)],
+                     "macOS's icons and this app's, left of Curtain's, get a padlock; others and the right side do not")
+
+        let moved = CGRect(x: toggle.minX + 30, y: toggle.minY, width: toggle.width, height: toggle.height)
+        let slid = ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: moved)
+        suite.expect(slid.first?.frame.minX == 1030, "the icons read slide with Curtain's icon while the row makes room")
+        suite.expect(ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: toggle)
+                        .first?.frame.minX == 1000, "a row that did not move stays as read")
+
         suite.expect(ForkMenuCurtainTourLayout.isOnMenuBar(CGPoint(x: 700, y: 10), toggle: toggle, display: display),
                      "a press on the menu bar lights the zones")
         suite.expect(!ForkMenuCurtainTourLayout.isOnMenuBar(CGPoint(x: 700, y: 300), toggle: toggle, display: display),

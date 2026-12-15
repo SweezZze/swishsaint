@@ -151,6 +151,9 @@ final class ForkMenuCurtainTour {
         let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
         model.hiddenZone = Self.local(zones.hidden, in: place.display)
         model.visibleZone = Self.local(zones.visible, in: place.display)
+        model.locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display,
+                                                        own: Bundle.main.bundleIdentifier)
+            .map { Self.local($0, in: place.display) }
         layout()
     }
 
@@ -198,6 +201,7 @@ final class ForkMenuCurtainTourModel: ObservableObject {
     @Published var toggle = CGRect.zero
     @Published var hiddenZone: CGRect?
     @Published var visibleZone: CGRect?
+    @Published var locked: [CGRect] = []
     var onNext: (() -> Void)?
     var onSkip: (() -> Void)?
 
@@ -248,7 +252,8 @@ private struct ForkMenuCurtainTourOverlay: View {
             Color.clear
                 .frame(width: model.display.width, height: model.display.height)
             if showsZones {
-                ForkMenuCurtainZoneMarks(hidden: model.hiddenZone, visible: model.visibleZone, text: model.text)
+                ForkMenuCurtainZoneMarks(hidden: model.hiddenZone, visible: model.visibleZone,
+                                         locked: model.locked, text: model.text)
             }
             if pointsAtToggle {
                 Circle()
@@ -290,12 +295,34 @@ final class ForkMenuCurtainDimView: NSView {
 struct ForkMenuCurtainZoneMarks: View {
     let hidden: CGRect?
     let visible: CGRect?
+    /// Icons in the hidden zone that stay all the same, each with a padlock.
+    var locked: [CGRect] = []
     let text: ForkMenuCurtainStrings
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let hidden, hidden.width > 0 {
                 zone(hidden, color: .orange, label: text.tourZoneHidden, symbol: "eye.slash.fill")
+                if !locked.isEmpty {
+                    Label(text.zoneLocked, systemImage: "lock.fill")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Color.gray, in: Capsule())
+                        .fixedSize()
+                        .frame(width: max(hidden.width, 1), alignment: .center)
+                        .offset(x: hidden.minX, y: hidden.maxY + 30)
+                }
+            }
+            ForEach(Array(locked.enumerated()), id: \.offset) { _, icon in
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 13, height: 13)
+                    .background(Color.gray, in: Circle())
+                    .overlay(Circle().strokeBorder(.white, lineWidth: 1))
+                    .position(x: icon.maxX - 3, y: icon.maxY - 4)
             }
             if let visible, visible.width > 0 {
                 zone(visible, color: .green, label: text.tourZoneVisible, symbol: "eye.fill")
@@ -348,6 +375,12 @@ private struct ForkMenuCurtainTourBubble: View {
             } else {
                 Text(model.body)
                     .fixedSize(horizontal: false, vertical: true)
+                if model.state.step == .zones {
+                    Label(model.text.tourLockedNote, systemImage: "lock.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             HStack(spacing: 6) {
                 ForEach(ForkMenuCurtainTourStep.allCases, id: \.self) { step in

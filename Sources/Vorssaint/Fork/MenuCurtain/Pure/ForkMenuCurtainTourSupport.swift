@@ -75,6 +75,25 @@ enum ForkMenuCurtainTourLayout {
                 CGRect(x: toggle.maxX, y: top, width: max(visibleMaxX - toggle.maxX, 0), height: height))
     }
 
+    /// The icons left of the toggle that stay whatever their side: macOS's
+    /// own (no switch of their own) and this app's (the toggle is one of them).
+    static func locked(items: [ForkMenuCurtainItem], toggle: CGRect, display: CGRect,
+                       own: String?) -> [CGRect] {
+        items.filter { item in
+            (ForkMenuCurtainLayout.systemOwners.contains(item.bundleID) || item.bundleID == own)
+                && inRow(item.frame, toggle: toggle, display: display) && item.frame.midX < toggle.midX
+        }.map(\.frame)
+    }
+
+    /// The icons as read a moment ago, slid with the toggle since: macOS
+    /// moves the whole row to make room for an icon being dragged.
+    static func following(_ items: [ForkMenuCurtainItem], readWith old: CGRect,
+                          now toggle: CGRect) -> [ForkMenuCurtainItem] {
+        let dx = toggle.minX - old.minX
+        guard dx != 0 else { return items }
+        return items.map { ForkMenuCurtainItem(bundleID: $0.bundleID, frame: $0.frame.offsetBy(dx: dx, dy: 0)) }
+    }
+
     /// A press on the menu bar of the toggle's display (top-left origin).
     static func isOnMenuBar(_ point: CGPoint, toggle: CGRect, display: CGRect) -> Bool {
         point.x >= display.minX && point.x <= display.maxX

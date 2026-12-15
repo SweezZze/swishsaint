@@ -68,6 +68,8 @@ struct ForkMenuCurtainStrings {
     let tourSkip: String
     let tourFinish: String
     let tourReplay: String
+    let zoneLocked: String
+    let tourLockedNote: String
 
     static func strings(_ language: AppLanguage) -> ForkMenuCurtainStrings {
         switch language {
@@ -160,7 +162,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Next",
         tourSkip: "Skip",
         tourFinish: "Let’s go",
-        tourReplay: "Replay the guided tour")
+        tourReplay: "Replay the guided tour",
+        zoneLocked: "Padlock: this icon can’t be hidden",
+        tourLockedNote: "macOS’s own icons (Bluetooth, Wi-Fi, sound…) and Swishsaint’s can’t be hidden: Curtain is part of Swishsaint, and macOS only lets you remove its own icons in System Settings › Control Center. They show a padlock.")
 
     static let ptBR = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -223,7 +227,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Próximo",
         tourSkip: "Pular",
         tourFinish: "Vamos lá",
-        tourReplay: "Rever o tour guiado")
+        tourReplay: "Rever o tour guiado",
+        zoneLocked: "Cadeado: este ícone não pode ser ocultado",
+        tourLockedNote: "Os ícones do próprio macOS (Bluetooth, Wi-Fi, som…) e o do Swishsaint não podem ser ocultados: o Cortina faz parte do Swishsaint, e o macOS só deixa remover os próprios ícones em Ajustes do Sistema › Central de Controle. Eles mostram um cadeado.")
 
     static let tr = ForkMenuCurtainStrings(
         title: "Perde",
@@ -286,7 +292,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "İleri",
         tourSkip: "Geç",
         tourFinish: "Başlayalım",
-        tourReplay: "Rehberli turu yeniden izle")
+        tourReplay: "Rehberli turu yeniden izle",
+        zoneLocked: "Kilit: bu simge gizlenemez",
+        tourLockedNote: "macOS’un kendi simgeleri (Bluetooth, Wi-Fi, ses…) ve Swishsaint’in simgesi gizlenemez: Perde, Swishsaint’in bir parçasıdır ve macOS kendi simgelerini yalnızca Sistem Ayarları › Denetim Merkezi’nden kaldırmanıza izin verir. Bunlarda bir kilit görünür.")
 
     static let ru = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -349,7 +357,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Далее",
         tourSkip: "Пропустить",
         tourFinish: "Поехали",
-        tourReplay: "Пройти обучение ещё раз")
+        tourReplay: "Пройти обучение ещё раз",
+        zoneLocked: "Замок: этот значок нельзя скрыть",
+        tourLockedNote: "Собственные значки macOS (Bluetooth, Wi-Fi, звук…) и значок Swishsaint скрыть нельзя: Шторка входит в Swishsaint, а свои значки macOS позволяет убрать только в Системных настройках › Пункт управления. На них показан замок.")
 
     static let es = ForkMenuCurtainStrings(
         title: "Cortina",
@@ -412,7 +422,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Siguiente",
         tourSkip: "Omitir",
         tourFinish: "Vamos",
-        tourReplay: "Repetir la visita guiada")
+        tourReplay: "Repetir la visita guiada",
+        zoneLocked: "Candado: este icono no se puede ocultar",
+        tourLockedNote: "Los iconos del propio macOS (Bluetooth, Wi-Fi, sonido…) y el de Swishsaint no se pueden ocultar: Cortina forma parte de Swishsaint, y macOS solo deja quitar sus propios iconos en Ajustes del Sistema › Centro de control. Llevan un candado.")
 
     static let sk = ForkMenuCurtainStrings(
         title: "Opona",
@@ -475,7 +487,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Ďalej",
         tourSkip: "Preskočiť",
         tourFinish: "Poďme na to",
-        tourReplay: "Znova prejsť prehliadku")
+        tourReplay: "Znova prejsť prehliadku",
+        zoneLocked: "Zámok: túto ikonu nemožno skryť",
+        tourLockedNote: "Vlastné ikony macOS (Bluetooth, Wi-Fi, zvuk…) a ikonu Swishsaint nemožno skryť: Opona je súčasťou Swishsaint a svoje ikony macOS dovolí odstrániť len v Nastaveniach systému › Ovládacie centrum. Majú zámok.")
 
     static let de = ForkMenuCurtainStrings(
         title: "Vorhang",
@@ -538,7 +552,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Weiter",
         tourSkip: "Überspringen",
         tourFinish: "Los geht’s",
-        tourReplay: "Rundgang erneut ansehen")
+        tourReplay: "Rundgang erneut ansehen",
+        zoneLocked: "Schloss: Dieses Symbol lässt sich nicht ausblenden",
+        tourLockedNote: "Die eigenen Symbole von macOS (Bluetooth, WLAN, Ton…) und das von Swishsaint lassen sich nicht ausblenden: Der Vorhang gehört zu Swishsaint, und macOS lässt seine eigenen Symbole nur in den Systemeinstellungen › Kontrollzentrum entfernen. Sie zeigen ein Schloss.")
 
     static let fr = ForkMenuCurtainStrings(
         title: "Rideau",
@@ -601,7 +617,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Suivant",
         tourSkip: "Passer",
         tourFinish: "C’est parti",
-        tourReplay: "Revoir la visite guidée")
+        tourReplay: "Revoir la visite guidée",
+        zoneLocked: "Cadenas : cette icône ne peut pas être cachée",
+        tourLockedNote: "Les icônes de macOS (Bluetooth, Wi-Fi, son…) et celle de Swishsaint ne peuvent pas être cachées : le Rideau fait partie de Swishsaint, et macOS ne laisse retirer ses propres icônes que dans Réglages Système › Centre de contrôle. Elles portent un cadenas.")
 
     static let it = ForkMenuCurtainStrings(
         title: "Tendina",
@@ -664,7 +682,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Avanti",
         tourSkip: "Salta",
         tourFinish: "Iniziamo",
-        tourReplay: "Rivedi la visita guidata")
+        tourReplay: "Rivedi la visita guidata",
+        zoneLocked: "Lucchetto: questa icona non si può nascondere",
+        tourLockedNote: "Le icone di macOS (Bluetooth, Wi-Fi, suono…) e quella di Swishsaint non si possono nascondere: Tendina fa parte di Swishsaint, e macOS permette di togliere le proprie icone solo in Impostazioni di Sistema › Centro di Controllo. Mostrano un lucchetto.")
 
     static let ja = ForkMenuCurtainStrings(
         title: "カーテン",
@@ -727,7 +747,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "次へ",
         tourSkip: "スキップ",
         tourFinish: "始めましょう",
-        tourReplay: "ガイドツアーをもう一度見る")
+        tourReplay: "ガイドツアーをもう一度見る",
+        zoneLocked: "鍵：このアイコンは隠せません",
+        tourLockedNote: "macOS自身のアイコン（Bluetooth、Wi-Fi、サウンドなど）とSwishsaintのアイコンは隠せません。カーテンはSwishsaintの一部で、macOSのアイコンは「システム設定」›「コントロールセンター」でしか外せないためです。これらには鍵が表示されます。")
 
     static let ko = ForkMenuCurtainStrings(
         title: "커튼",
@@ -790,7 +812,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "다음",
         tourSkip: "건너뛰기",
         tourFinish: "시작하기",
-        tourReplay: "가이드 투어 다시 보기")
+        tourReplay: "가이드 투어 다시 보기",
+        zoneLocked: "자물쇠: 이 아이콘은 숨길 수 없습니다",
+        tourLockedNote: "macOS 자체 아이콘(Bluetooth, Wi-Fi, 소리 등)과 Swishsaint 아이콘은 숨길 수 없습니다. 커튼은 Swishsaint의 일부이고, macOS 아이콘은 시스템 설정 › 제어 센터에서만 뺄 수 있기 때문입니다. 이런 아이콘에는 자물쇠가 표시됩니다.")
 
     static let uk = ForkMenuCurtainStrings(
         title: "Шторка",
@@ -853,7 +877,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "Далі",
         tourSkip: "Пропустити",
         tourFinish: "Почнімо",
-        tourReplay: "Пройти екскурсію ще раз")
+        tourReplay: "Пройти екскурсію ще раз",
+        zoneLocked: "Замок: цей значок не можна приховати",
+        tourLockedNote: "Власні значки macOS (Bluetooth, Wi-Fi, звук…) і значок Swishsaint не можна приховати: Шторка є частиною Swishsaint, а свої значки macOS дозволяє прибрати лише в Системних параметрах › Центр керування. На них показано замок.")
 
     static let zhHans = ForkMenuCurtainStrings(
         title: "幕帘",
@@ -916,7 +942,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "下一步",
         tourSkip: "跳过",
         tourFinish: "开始吧",
-        tourReplay: "重新查看引导")
+        tourReplay: "重新查看引导",
+        zoneLocked: "锁：此图标无法隐藏",
+        tourLockedNote: "macOS 自带的图标（蓝牙、Wi-Fi、声音等）和 Swishsaint 的图标无法隐藏：幕帘是 Swishsaint 的一部分，而 macOS 只允许在“系统设置 › 控制中心”中移除它自己的图标。这些图标会显示一把锁。")
 
     static let zhTW = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -979,7 +1007,9 @@ extension ForkMenuCurtainStrings {
         tourNext: "下一步",
         tourSkip: "略過",
         tourFinish: "開始吧",
-        tourReplay: "重新觀看導覽")
+        tourReplay: "重新觀看導覽",
+        zoneLocked: "鎖頭：此圖示無法隱藏",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）和 Swishsaint 的圖示無法隱藏：簾幕是 Swishsaint 的一部分，而 macOS 只允許在「系統設定 › 控制中心」移除自己的圖示。這些圖示會顯示鎖頭。")
 
     static let zhHK = ForkMenuCurtainStrings(
         title: "簾幕",
@@ -1042,5 +1072,7 @@ extension ForkMenuCurtainStrings {
         tourNext: "下一步",
         tourSkip: "略過",
         tourFinish: "開始吧",
-        tourReplay: "重新觀看導覽")
+        tourReplay: "重新觀看導覽",
+        zoneLocked: "鎖頭：此圖示無法隱藏",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）和 Swishsaint 的圖示無法隱藏：簾幕是 Swishsaint 的一部分，而 macOS 只容許在「系統設定 › 控制中心」移除自己的圖示。這些圖示會顯示鎖頭。")
 }
