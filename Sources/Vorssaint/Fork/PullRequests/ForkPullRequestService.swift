@@ -59,6 +59,7 @@ final class ForkPullRequestService: ObservableObject {
     /// Whose to follow changed: what is shown is no longer the answer.
     func scopeDidChange() {
         forget()
+        ForkPullRequestCard.refreshIsland()
         refreshIfDue()
     }
 
@@ -173,7 +174,8 @@ struct ForkPullRequestClient: Sendable {
         async let closedPulls: [ForkPullRequestAPI.Pull] = reader.get("pulls?state=closed&sort=updated&direction=desc&per_page=20")
         let (open, closed) = try await (openPulls, closedPulls)
         if durations == nil, let passed = closed.first(where: { $0.mergedAt != nil }) {
-            durations = ForkPullRequestRules.durations(try await checks(of: passed))
+            // Only the estimates depend on it: without them the usual length stands in.
+            durations = (try? await checks(of: passed)).map(ForkPullRequestRules.durations)
         }
         let followed = open.filter { ForkPullRequestRules.follows($0, scope: scope, login: login) }
             .prefix(token == nil ? 3 : 10)
