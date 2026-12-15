@@ -40,5 +40,37 @@ enum ForkMeetingSecretsTests {
         let nowhere = ForkMeetingKeychain(service: "swishsaint.tests.\(UUID().uuidString)", file: nil, timeout: 5)
         suite.expect(nowhere.read(token) == .failed && !nowhere.save(Data("x".utf8), account: token),
                      "outside a real bundle, nothing is kept")
+
+        runMacBackup(suite, folder: folder)
+    }
+
+    /// The Mac backup's secrets (`ForkMacBackupKeychain`) in their own file of
+    /// the same kind: no Keychain, so no prompt after an update.
+    private static func runMacBackup(_ suite: TestSuite, folder: URL) {
+        let file = folder.appendingPathComponent("MacBackupSecrets.json")
+        let secrets = ForkMacBackupKeychain(service: "swishsaint.tests.\(UUID().uuidString)", file: file, timeout: 5)
+        let key = "s3-0123456789abcdef"
+
+        suite.expect(secrets.read(.repositoryPassword, repositoryKey: key) == .missing
+                        && !secrets.exists(.repositoryPassword, repositoryKey: key),
+                     "backup: nothing saved reads as missing")
+        suite.expect(secrets.save("pass word", kind: .repositoryPassword, repositoryKey: key)
+                        && secrets.save("s3cret", kind: .s3SecretKey, repositoryKey: key)
+                        && secrets.read(.repositoryPassword, repositoryKey: key) == .found("pass word")
+                        && secrets.read(.s3SecretKey, repositoryKey: key) == .found("s3cret")
+                        && secrets.exists(.s3SecretKey, repositoryKey: key),
+                     "backup: both secrets read back from the file")
+        let entries = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
+        suite.expect(entries?.keys.sorted() == ["repo-password#\(key)", "s3-secret#\(key)"],
+                     "backup: one entry per secret and repository, under its account")
+        let mode = (try? FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int) ?? nil
+        suite.expect(mode == 0o600, "backup: the file is the owner's alone")
+        suite.expect(!secrets.save("", kind: .repositoryPassword, repositoryKey: key)
+                        && secrets.read(.repositoryPassword, repositoryKey: key) == .found("pass word"),
+                     "backup: an empty secret is refused and changes nothing")
+        suite.expect(secrets.delete(.s3SecretKey, repositoryKey: key)
+                        && secrets.read(.s3SecretKey, repositoryKey: key) == .missing
+                        && secrets.read(.repositoryPassword, repositoryKey: key) == .found("pass word"),
+                     "backup: erasing one secret leaves the other")
     }
 }

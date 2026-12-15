@@ -1231,7 +1231,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Copied, without the secrets.",
         kitSaved: "Saved: %@",
         kitInsideBackup: "This folder is itself backed up: keep another copy on a USB key or in a password manager.",
-        kitSecretsUnavailable: "The secrets could not be read from the Keychain.",
+        kitSecretsUnavailable: "The secrets could not be read on this Mac.",
         kitWhereFooter: "Keep it away from this Mac: a USB key, a printed page, a password manager.",
         kitReminderHeader: "Reminder",
         kitNextReminder: "Next reminder",
@@ -1328,7 +1328,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 keys",
         serverAccessKey: "Access key ID",
         serverSecretKey: "Secret key",
-        keysFooter: "Saved in this Mac’s Keychain, only after a successful test.",
+        keysFooter: "Saved in a private file on this Mac, only after a successful test.",
         issueAddress: "An address such as server.name, with its port if needed.",
         issuePort: "A port between 1 and 65535.",
         issueBucket: "3 to 63 lower-case letters, digits, dots or dashes.",
@@ -1386,7 +1386,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "It starts as soon as this Mac is plugged in.",
         doneBrowseTitle: "Opened in the Backups window",
         doneBrowseCaption: "Browse and restore its files there. This Mac’s own settings did not change.",
-        keychainFailed: "The Keychain refused the secrets: nothing was saved."
+        keychainFailed: "The secrets could not be written on this Mac: nothing was saved."
     )
 }
 
@@ -1735,7 +1735,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Copié, sans les secrets.",
         kitSaved: "Enregistré\u{00A0}: %@",
         kitInsideBackup: "Ce dossier est lui-même sauvegardé\u{00A0}: gardez une autre copie sur une clé USB ou dans un gestionnaire de mots de passe.",
-        kitSecretsUnavailable: "Les secrets n’ont pas pu être lus dans le Trousseau.",
+        kitSecretsUnavailable: "Les secrets n’ont pas pu être lus sur ce Mac.",
         kitWhereFooter: "Gardez-le hors de ce Mac\u{00A0}: une clé USB, une feuille imprimée, un gestionnaire de mots de passe.",
         kitReminderHeader: "Rappel",
         kitNextReminder: "Prochain rappel",
@@ -1832,7 +1832,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Clés S3",
         serverAccessKey: "Identifiant de clé",
         serverSecretKey: "Clé secrète",
-        keysFooter: "Enregistrée dans le Trousseau de ce Mac, seulement après un test réussi.",
+        keysFooter: "Enregistrée dans un fichier privé de ce Mac, seulement après un test réussi.",
         issueAddress: "Une adresse comme nom.du.serveur, avec son port s’il le faut.",
         issuePort: "Un port entre 1 et 65535.",
         issueBucket: "3 à 63 minuscules, chiffres, points ou tirets.",
@@ -1890,7 +1890,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Elle démarre dès que ce Mac est branché.",
         doneBrowseTitle: "Ouvert dans la fenêtre Sauvegardes",
         doneBrowseCaption: "Parcourez et restaurez ses fichiers là-bas. Les réglages de ce Mac n’ont pas changé.",
-        keychainFailed: "Le Trousseau a refusé les secrets\u{00A0}: rien n’a été enregistré."
+        keychainFailed: "Les secrets n’ont pas pu être écrits sur ce Mac\u{00A0}: rien n’a été enregistré."
     )
 }
 
@@ -2239,7 +2239,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Copiado, sem os segredos.",
         kitSaved: "Salvo: %@",
         kitInsideBackup: "Esta pasta também entra no backup: guarde outra cópia em um pen drive ou em um gerenciador de senhas.",
-        kitSecretsUnavailable: "Não foi possível ler os segredos do chaveiro.",
+        kitSecretsUnavailable: "Não foi possível ler os segredos neste Mac.",
         kitWhereFooter: "Guarde-o longe deste Mac: um pen drive, uma folha impressa, um gerenciador de senhas.",
         kitReminderHeader: "Lembrete",
         kitNextReminder: "Próximo lembrete",
@@ -2336,7 +2336,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Chaves S3",
         serverAccessKey: "ID da chave de acesso",
         serverSecretKey: "Chave secreta",
-        keysFooter: "Salvas no chaveiro deste Mac, só após um teste bem-sucedido.",
+        keysFooter: "Salvas num arquivo privado deste Mac, só após um teste bem-sucedido.",
         issueAddress: "Um endereço como servidor.nome, com a porta se necessário.",
         issuePort: "Uma porta entre 1 e 65535.",
         issueBucket: "De 3 a 63 letras minúsculas, algarismos, pontos ou hifens.",
@@ -2394,7 +2394,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Começa assim que este Mac for ligado na tomada.",
         doneBrowseTitle: "Aberto na janela Backups",
         doneBrowseCaption: "Explore e restaure os arquivos dele lá. Os ajustes deste Mac não mudaram.",
-        keychainFailed: "O chaveiro recusou os segredos: nada foi salvo."
+        keychainFailed: "Não foi possível gravar os segredos neste Mac: nada foi salvo."
     )
 }
 
@@ -2743,7 +2743,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Gizli bilgiler olmadan kopyalandı.",
         kitSaved: "Kaydedildi: %@",
         kitInsideBackup: "Bu klasörün kendisi de yedekleniyor: bir kopyayı da USB belleğe veya bir parola yöneticisine koyun.",
-        kitSecretsUnavailable: "Gizli bilgiler Anahtar Zinciri’nden okunamadı.",
+        kitSecretsUnavailable: "Gizli bilgiler bu Mac’te okunamadı.",
         kitWhereFooter: "Bu Mac’ten uzakta saklayın: bir USB bellek, basılı bir sayfa, bir parola yöneticisi.",
         kitReminderHeader: "Anımsatıcı",
         kitNextReminder: "Sonraki anımsatma",
@@ -2840,7 +2840,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 anahtarları",
         serverAccessKey: "Erişim anahtarı kimliği",
         serverSecretKey: "Gizli anahtar",
-        keysFooter: "Yalnızca başarılı bir sınamadan sonra bu Mac’in Anahtar Zinciri’ne kaydedilir.",
+        keysFooter: "Yalnızca başarılı bir sınamadan sonra bu Mac’teki özel bir dosyaya kaydedilir.",
         issueAddress: "sunucu.adi gibi bir adres, gerekirse bağlantı noktasıyla.",
         issuePort: "1 ile 65535 arasında bir bağlantı noktası.",
         issueBucket: "3 ile 63 arasında küçük harf, rakam, nokta veya tire.",
@@ -2898,7 +2898,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac prize takılır takılmaz başlar.",
         doneBrowseTitle: "Yedeklemeler penceresinde açıldı",
         doneBrowseCaption: "Dosyalarına orada göz atın ve geri yükleyin. Bu Mac’in kendi ayarları değişmedi.",
-        keychainFailed: "Anahtar Zinciri gizli bilgileri reddetti: hiçbir şey kaydedilmedi."
+        keychainFailed: "Gizli bilgiler bu Mac’e yazılamadı: hiçbir şey kaydedilmedi."
     )
 }
 
@@ -3247,7 +3247,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Скопировано, без секретов.",
         kitSaved: "Сохранено: %@",
         kitInsideBackup: "Эта папка сама копируется: держите ещё одну копию на USB-накопителе или в менеджере паролей.",
-        kitSecretsUnavailable: "Не удалось прочитать секреты из Связки ключей.",
+        kitSecretsUnavailable: "Не удалось прочитать секреты на этом Mac.",
         kitWhereFooter: "Храните его вне этого Mac: на USB-накопителе, на бумаге, в менеджере паролей.",
         kitReminderHeader: "Напоминание",
         kitNextReminder: "Следующее напоминание",
@@ -3344,7 +3344,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Ключи S3",
         serverAccessKey: "ID ключа доступа",
         serverSecretKey: "Секретный ключ",
-        keysFooter: "Сохраняются в Связке ключей этого Mac, только после успешной проверки.",
+        keysFooter: "Сохраняются в личном файле этого Mac, только после успешной проверки.",
         issueAddress: "Адрес вида имя.сервера, при необходимости с портом.",
         issuePort: "Порт от 1 до 65535.",
         issueBucket: "От 3 до 63 строчных букв, цифр, точек или дефисов.",
@@ -3402,7 +3402,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Начнётся, как только Mac будет подключён к питанию.",
         doneBrowseTitle: "Открыто в окне «Копии»",
         doneBrowseCaption: "Просматривайте и восстанавливайте его файлы там. Настройки этого Mac не изменились.",
-        keychainFailed: "Связка ключей отклонила секреты: ничего не сохранено."
+        keychainFailed: "Не удалось записать секреты на этом Mac: ничего не сохранено."
     )
 }
 
@@ -3751,7 +3751,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Copiado, sin los secretos.",
         kitSaved: "Guardado: %@",
         kitInsideBackup: "Esta carpeta también se incluye en la copia: guarda otra copia en una memoria USB o en un gestor de contraseñas.",
-        kitSecretsUnavailable: "No se han podido leer los secretos del llavero.",
+        kitSecretsUnavailable: "No se han podido leer los secretos en este Mac.",
         kitWhereFooter: "Guárdalo lejos de este Mac: una memoria USB, una hoja impresa, un gestor de contraseñas.",
         kitReminderHeader: "Recordatorio",
         kitNextReminder: "Próximo recordatorio",
@@ -3848,7 +3848,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Claves S3",
         serverAccessKey: "ID de clave de acceso",
         serverSecretKey: "Clave secreta",
-        keysFooter: "Se guardan en el llavero de este Mac, solo tras una prueba correcta.",
+        keysFooter: "Se guardan en un archivo privado de este Mac, solo tras una prueba correcta.",
         issueAddress: "Una dirección como servidor.nombre, con su puerto si hace falta.",
         issuePort: "Un puerto entre 1 y 65535.",
         issueBucket: "De 3 a 63 minúsculas, cifras, puntos o guiones.",
@@ -3906,7 +3906,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Empezará en cuanto el Mac esté enchufado.",
         doneBrowseTitle: "Abierto en la ventana Copias",
         doneBrowseCaption: "Explora y restaura allí sus archivos. Los ajustes de este Mac no han cambiado.",
-        keychainFailed: "El llavero ha rechazado los secretos: no se ha guardado nada."
+        keychainFailed: "No se han podido escribir los secretos en este Mac: no se ha guardado nada."
     )
 }
 
@@ -4255,7 +4255,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Skopírované, bez tajných údajov.",
         kitSaved: "Uložené: %@",
         kitInsideBackup: "Tento priečinok sa sám zálohuje: majte ďalšiu kópiu na USB kľúči alebo v správcovi hesiel.",
-        kitSecretsUnavailable: "Tajné údaje sa nepodarilo prečítať z Kľúčenky.",
+        kitSecretsUnavailable: "Tajné údaje sa na tomto Macu nepodarilo prečítať.",
         kitWhereFooter: "Uchovávajte ju mimo tohto Macu: na USB kľúči, na vytlačenom papieri, v správcovi hesiel.",
         kitReminderHeader: "Pripomienka",
         kitNextReminder: "Ďalšia pripomienka",
@@ -4352,7 +4352,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Kľúče S3",
         serverAccessKey: "ID prístupového kľúča",
         serverSecretKey: "Tajný kľúč",
-        keysFooter: "Uloží sa do Kľúčenky tohto Macu, až po úspešnom teste.",
+        keysFooter: "Uloží sa do súkromného súboru tohto Macu, až po úspešnom teste.",
         issueAddress: "Adresa ako názov.servera, v prípade potreby s portom.",
         issuePort: "Port od 1 do 65535.",
         issueBucket: "3 až 63 malých písmen, číslic, bodiek alebo pomlčiek.",
@@ -4410,7 +4410,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Začne, hneď ako bude Mac zapojený do siete.",
         doneBrowseTitle: "Otvorené v okne Zálohy",
         doneBrowseCaption: "Tam môžete prehliadať a obnovovať jeho súbory. Vlastné nastavenia tohto Macu sa nezmenili.",
-        keychainFailed: "Kľúčenka odmietla tajné údaje: nič sa neuložilo."
+        keychainFailed: "Tajné údaje sa na tento Mac nepodarilo zapísať: nič sa neuložilo."
     )
 }
 
@@ -4759,7 +4759,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Kopiert, ohne die Geheimnisse.",
         kitSaved: "Gespeichert: %@",
         kitInsideBackup: "Dieser Ordner wird selbst gesichert: Bewahre eine weitere Kopie auf einem USB-Stick oder in einem Passwort-Manager auf.",
-        kitSecretsUnavailable: "Die Geheimnisse konnten nicht aus dem Schlüsselbund gelesen werden.",
+        kitSecretsUnavailable: "Die Geheimnisse konnten auf diesem Mac nicht gelesen werden.",
         kitWhereFooter: "Bewahre es getrennt von diesem Mac auf: auf einem USB-Stick, als Ausdruck, in einem Passwort-Manager.",
         kitReminderHeader: "Erinnerung",
         kitNextReminder: "Nächste Erinnerung",
@@ -4856,7 +4856,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3-Schlüssel",
         serverAccessKey: "Zugriffsschlüssel-ID",
         serverSecretKey: "Geheimer Schlüssel",
-        keysFooter: "Im Schlüsselbund dieses Mac gespeichert, erst nach einem erfolgreichen Test.",
+        keysFooter: "In einer privaten Datei dieses Mac gespeichert, erst nach einem erfolgreichen Test.",
         issueAddress: "Eine Adresse wie server.name, bei Bedarf mit Port.",
         issuePort: "Ein Port zwischen 1 und 65535.",
         issueBucket: "3 bis 63 Kleinbuchstaben, Ziffern, Punkte oder Bindestriche.",
@@ -4914,7 +4914,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Es startet, sobald der Mac am Strom hängt.",
         doneBrowseTitle: "Im Fenster „Backups“ geöffnet",
         doneBrowseCaption: "Durchsuche seine Dateien dort und stelle sie wieder her. Die Einstellungen dieses Mac haben sich nicht geändert.",
-        keychainFailed: "Der Schlüsselbund hat die Geheimnisse abgelehnt: Nichts wurde gespeichert."
+        keychainFailed: "Die Geheimnisse konnten auf diesem Mac nicht geschrieben werden: Nichts wurde gespeichert."
     )
 }
 
@@ -5263,7 +5263,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Copiato, senza i segreti.",
         kitSaved: "Salvato: %@",
         kitInsideBackup: "Questa cartella è a sua volta nel backup: conservane un’altra copia su una chiavetta USB o in un gestore di password.",
-        kitSecretsUnavailable: "Impossibile leggere i segreti dal portachiavi.",
+        kitSecretsUnavailable: "Impossibile leggere i segreti su questo Mac.",
         kitWhereFooter: "Conservalo lontano da questo Mac: una chiavetta USB, un foglio stampato, un gestore di password.",
         kitReminderHeader: "Promemoria",
         kitNextReminder: "Prossimo promemoria",
@@ -5360,7 +5360,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Chiavi S3",
         serverAccessKey: "ID chiave di accesso",
         serverSecretKey: "Chiave segreta",
-        keysFooter: "Salvate nel portachiavi di questo Mac, solo dopo un test riuscito.",
+        keysFooter: "Salvate in un file privato di questo Mac, solo dopo un test riuscito.",
         issueAddress: "Un indirizzo come nome.server, con la porta se serve.",
         issuePort: "Una porta tra 1 e 65535.",
         issueBucket: "Da 3 a 63 lettere minuscole, cifre, punti o trattini.",
@@ -5418,7 +5418,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Inizierà non appena il Mac sarà collegato all’alimentazione.",
         doneBrowseTitle: "Aperto nella finestra Backup",
         doneBrowseCaption: "Sfoglia e ripristina lì i suoi file. Le impostazioni di questo Mac non sono cambiate.",
-        keychainFailed: "Il portachiavi ha rifiutato i segreti: non è stato salvato nulla."
+        keychainFailed: "Impossibile scrivere i segreti su questo Mac: non è stato salvato nulla."
     )
 }
 
@@ -5767,7 +5767,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "秘密情報を除いてコピーしました。",
         kitSaved: "保存しました：%@",
         kitInsideBackup: "このフォルダ自体がバックアップ対象です。USBメモリやパスワードマネージャにも別のコピーを保管してください。",
-        kitSecretsUnavailable: "キーチェーンから秘密情報を読み取れませんでした。",
+        kitSecretsUnavailable: "このMacで秘密情報を読み取れませんでした。",
         kitWhereFooter: "このMacから離れた場所に保管してください：USBメモリ、印刷したページ、パスワードマネージャなど。",
         kitReminderHeader: "リマインダー",
         kitNextReminder: "次回のリマインダー",
@@ -5864,7 +5864,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3キー",
         serverAccessKey: "アクセスキーID",
         serverSecretKey: "シークレットキー",
-        keysFooter: "テストに成功した後にのみ、このMacのキーチェーンに保存されます。",
+        keysFooter: "テストに成功した後にのみ、このMacの非公開ファイルに保存されます。",
         issueAddress: "server.nameのようなアドレス（必要に応じてポートを含む）。",
         issuePort: "1から65535までのポート。",
         issueBucket: "3〜63文字の英小文字、数字、ピリオド、ハイフン。",
@@ -5922,7 +5922,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac が電源に接続されたらすぐに開始します。",
         doneBrowseTitle: "「バックアップ」ウインドウで開きました",
         doneBrowseCaption: "そこでファイルをブラウズして復元できます。このMac自体の設定は変更されていません。",
-        keychainFailed: "キーチェーンが秘密情報を拒否しました。何も保存されていません。"
+        keychainFailed: "このMacに秘密情報を書き込めませんでした。何も保存されていません。"
     )
 }
 
@@ -6271,7 +6271,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "비밀 정보를 제외하고 복사했습니다.",
         kitSaved: "저장됨: %@",
         kitInsideBackup: "이 폴더 자체가 백업됩니다. USB 드라이브나 암호 관리자에 다른 사본을 보관하십시오.",
-        kitSecretsUnavailable: "키체인에서 비밀 정보를 읽을 수 없습니다.",
+        kitSecretsUnavailable: "이 Mac에서 비밀 정보를 읽을 수 없습니다.",
         kitWhereFooter: "이 Mac과 떨어진 곳에 보관하십시오. USB 드라이브, 인쇄한 페이지, 암호 관리자 등.",
         kitReminderHeader: "알림",
         kitNextReminder: "다음 알림",
@@ -6368,7 +6368,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 키",
         serverAccessKey: "액세스 키 ID",
         serverSecretKey: "비밀 키",
-        keysFooter: "테스트에 성공한 후에만 이 Mac의 키체인에 저장됩니다.",
+        keysFooter: "테스트에 성공한 후에만 이 Mac의 비공개 파일에 저장됩니다.",
         issueAddress: "server.name과 같은 주소(필요하면 포트 포함).",
         issuePort: "1에서 65535 사이의 포트.",
         issueBucket: "영문 소문자, 숫자, 마침표 또는 하이픈 3~63자.",
@@ -6426,7 +6426,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac이 전원에 연결되는 즉시 시작됩니다.",
         doneBrowseTitle: "백업 윈도우에서 열림",
         doneBrowseCaption: "그곳에서 해당 파일을 탐색하고 복원하십시오. 이 Mac의 설정은 변경되지 않았습니다.",
-        keychainFailed: "키체인이 비밀 정보를 거부했습니다. 아무것도 저장되지 않았습니다."
+        keychainFailed: "이 Mac에 비밀 정보를 쓸 수 없습니다. 아무것도 저장되지 않았습니다."
     )
 }
 
@@ -6775,7 +6775,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "Скопійовано, без секретів.",
         kitSaved: "Збережено: %@",
         kitInsideBackup: "Ця папка сама копіюється: зберігайте ще одну копію на USB-накопичувачі або в менеджері паролів.",
-        kitSecretsUnavailable: "Не вдалося прочитати секрети з В’язки ключів.",
+        kitSecretsUnavailable: "Не вдалося прочитати секрети на цьому Mac.",
         kitWhereFooter: "Зберігайте його поза цим Mac: на USB-накопичувачі, на папері, у менеджері паролів.",
         kitReminderHeader: "Нагадування",
         kitNextReminder: "Наступне нагадування",
@@ -6872,7 +6872,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "Ключі S3",
         serverAccessKey: "ID ключа доступу",
         serverSecretKey: "Секретний ключ",
-        keysFooter: "Зберігаються у В’язці ключів цього Mac, лише після успішної перевірки.",
+        keysFooter: "Зберігаються в особистому файлі цього Mac, лише після успішної перевірки.",
         issueAddress: "Адреса на зразок ім’я.сервера, за потреби з портом.",
         issuePort: "Порт від 1 до 65535.",
         issueBucket: "Від 3 до 63 малих літер, цифр, крапок або дефісів.",
@@ -6930,7 +6930,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Почнеться, щойно Mac підключать до живлення.",
         doneBrowseTitle: "Відкрито у вікні «Копії»",
         doneBrowseCaption: "Переглядайте й відновлюйте його файли там. Параметри цього Mac не змінилися.",
-        keychainFailed: "В’язка ключів відхилила секрети: нічого не збережено."
+        keychainFailed: "Не вдалося записати секрети на цьому Mac: нічого не збережено."
     )
 }
 
@@ -7279,7 +7279,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "已拷贝，不含机密信息。",
         kitSaved: "已存储：%@",
         kitInsideBackup: "此文件夹本身也会被备份：请在 U 盘或密码管理器中再保留一份副本。",
-        kitSecretsUnavailable: "无法从钥匙串读取机密信息。",
+        kitSecretsUnavailable: "无法在这台 Mac 上读取机密信息。",
         kitWhereFooter: "请将它存放在这台 Mac 以外的地方：U 盘、打印的纸张或密码管理器。",
         kitReminderHeader: "提醒",
         kitNextReminder: "下次提醒",
@@ -7376,7 +7376,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 密钥",
         serverAccessKey: "访问密钥 ID",
         serverSecretKey: "私有密钥",
-        keysFooter: "仅在测试成功后存储到这台 Mac 的钥匙串中。",
+        keysFooter: "仅在测试成功后存储到这台 Mac 上的私有文件中。",
         issueAddress: "类似 server.name 的地址，如有需要请附带端口。",
         issuePort: "介于 1 和 65535 之间的端口。",
         issueBucket: "3 到 63 个小写字母、数字、句点或连字符。",
@@ -7434,7 +7434,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac 接通电源后立即开始。",
         doneBrowseTitle: "已在“备份”窗口中打开",
         doneBrowseCaption: "在那里浏览并恢复其文件。这台 Mac 自己的设置没有更改。",
-        keychainFailed: "钥匙串拒绝了机密信息：未存储任何内容。"
+        keychainFailed: "无法将机密信息写入这台 Mac：未存储任何内容。"
     )
 }
 
@@ -7783,7 +7783,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "已拷貝，不含機密資訊。",
         kitSaved: "已儲存：%@",
         kitInsideBackup: "此檔案夾本身也會被備份：請在 USB 隨身碟或密碼管理工具中另外保留一份副本。",
-        kitSecretsUnavailable: "無法從鑰匙圈讀取機密資訊。",
+        kitSecretsUnavailable: "無法在這台 Mac 上讀取機密資訊。",
         kitWhereFooter: "請將它存放在這台 Mac 以外的地方：USB 隨身碟、列印的紙本或密碼管理工具。",
         kitReminderHeader: "提醒",
         kitNextReminder: "下次提醒",
@@ -7880,7 +7880,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 金鑰",
         serverAccessKey: "存取金鑰 ID",
         serverSecretKey: "私密金鑰",
-        keysFooter: "僅在測試成功後儲存到這台 Mac 的鑰匙圈中。",
+        keysFooter: "僅在測試成功後儲存到這台 Mac 上的私人檔案中。",
         issueAddress: "類似 server.name 的位址，必要時請附上埠號。",
         issuePort: "介於 1 到 65535 之間的埠號。",
         issueBucket: "3 到 63 個小寫字母、數字、句點或連字號。",
@@ -7938,7 +7938,7 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac 接上電源後立即開始。",
         doneBrowseTitle: "已在「備份」視窗中打開",
         doneBrowseCaption: "在那裡瀏覽並回復其檔案。這台 Mac 本身的設定沒有更改。",
-        keychainFailed: "鑰匙圈拒絕了機密資訊：未儲存任何內容。"
+        keychainFailed: "無法將機密資訊寫入這台 Mac：未儲存任何內容。"
     )
 }
 
@@ -8287,7 +8287,7 @@ extension ForkMacBackupSettingsStrings {
         kitCopied: "已拷貝，不含機密資料。",
         kitSaved: "已儲存：%@",
         kitInsideBackup: "此資料夾本身也會被備份：請在 USB 手指或密碼管理工具中另外保留一份副本。",
-        kitSecretsUnavailable: "無法從鑰匙圈讀取機密資料。",
+        kitSecretsUnavailable: "無法在這部 Mac 上讀取機密資料。",
         kitWhereFooter: "請將它存放在這部 Mac 以外的地方：USB 手指、列印的紙本或密碼管理工具。",
         kitReminderHeader: "提醒",
         kitNextReminder: "下次提醒",
@@ -8384,7 +8384,7 @@ extension ForkMacBackupSettingsStrings {
         keysHeader: "S3 密碼匙",
         serverAccessKey: "存取密碼匙 ID",
         serverSecretKey: "私人密碼匙",
-        keysFooter: "僅在測試成功後儲存到這部 Mac 的鑰匙圈中。",
+        keysFooter: "僅在測試成功後儲存到這部 Mac 上的私人檔案中。",
         issueAddress: "類似 server.name 的地址，必要時請附上連接埠。",
         issuePort: "介於 1 到 65535 之間的連接埠。",
         issueBucket: "3 到 63 個小寫字母、數字、句點或連字號。",
@@ -8442,6 +8442,6 @@ extension ForkMacBackupSettingsStrings {
         firstBackupWaitsPower: "Mac 接上電源後立即開始。",
         doneBrowseTitle: "已在「備份」視窗中打開",
         doneBrowseCaption: "在那裡瀏覽並還原其檔案。這部 Mac 本身的設定沒有更改。",
-        keychainFailed: "鑰匙圈拒絕了機密資料：未儲存任何內容。"
+        keychainFailed: "無法將機密資料寫入這部 Mac：未儲存任何內容。"
     )
 }
