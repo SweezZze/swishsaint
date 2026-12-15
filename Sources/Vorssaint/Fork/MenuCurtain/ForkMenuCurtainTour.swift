@@ -64,10 +64,10 @@ final class ForkMenuCurtainTour {
         bubbleHost = host
 
         layout()
-        overlay.orderFrontRegardless()
         // Shown without taking the keyboard: whatever the person is typing
         // stays theirs. A click in the bubble gives it Escape and Return.
-        bubble.orderFrontRegardless()
+        Self.fadeIn(overlay)
+        Self.fadeIn(bubble)
         refreshZones()
         // Icons dragged meanwhile, or a display that changes: drawn where they are.
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
@@ -83,8 +83,8 @@ final class ForkMenuCurtainTour {
         refreshTimer = nil
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers = []
-        overlay?.orderOut(nil)
-        bubble?.orderOut(nil)
+        if let overlay { Self.fadeOut(overlay) }
+        if let bubble { Self.fadeOut(bubble) }
         overlay = nil
         dimView = nil
         bubble = nil
@@ -131,7 +131,11 @@ final class ForkMenuCurtainTour {
         dimView?.holes = model.holes
         let size = bubbleHost.view.fittingSize
         let origin = ForkMenuCurtainTourLayout.bubbleOrigin(size: size, under: place.toggle, display: place.display)
-        bubble.setFrame(Self.cocoa(CGRect(origin: origin, size: size)), display: true)
+        let frame = Self.cocoa(CGRect(origin: origin, size: size))
+        if bubble.frame != frame {
+            // Glides to its new size and place once on screen.
+            bubble.setFrame(frame, display: true, animate: bubble.isVisible)
+        }
     }
 
     /// Reads the icons around Curtain's, for the zones' frames.
@@ -165,6 +169,26 @@ final class ForkMenuCurtainTour {
     static func cocoa(_ rect: CGRect) -> CGRect {
         let height = NSScreen.screens.first?.frame.height ?? rect.maxY
         return CGRect(x: rect.minX, y: height - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    static func fadeIn(_ panel: NSPanel) {
+        panel.alphaValue = 0
+        panel.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.22
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            panel.animator().alphaValue = 1
+        }
+    }
+
+    static func fadeOut(_ panel: NSPanel) {
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.2
+            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            panel.animator().alphaValue = 0
+        }, completionHandler: {
+            panel.orderOut(nil)
+        })
     }
 
     /// Above the menu bar and its icons, and every click goes through it.
@@ -238,14 +262,20 @@ final class ForkMenuCurtainTourModel: ObservableObject {
 
 // MARK: - Views
 
-/// The dimmed screen with holes where the tour points, a pulsing ring on
-/// the icon to click, and the two zones framed and named.
+/// The tour's colors: warm for what gets hidden, fresh for what stays, grey
+/// while Curtain is closed and takes no new icon.
+enum ForkMenuCurtainTint {
+    static let hidden = Color(red: 1.0, green: 0.6, blue: 0.2)
+    static let visible = Color(red: 0.22, green: 0.8, blue: 0.5)
+    static let closed = Color(white: 0.62)
+}
+
+/// The dimmed screen with holes where the tour points, a ripple on the icon
+/// to click, and the two zones framed and named.
 private struct ForkMenuCurtainTourOverlay: View {
     @ObservedObject var model: ForkMenuCurtainTourModel
-    @State private var pulse = false
 
     private var showsZones: Bool { model.state.step == .zones }
-    private var pointsAtToggle: Bool { model.state.step != .zones }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -254,100 +284,158 @@ private struct ForkMenuCurtainTourOverlay: View {
             if showsZones {
                 ForkMenuCurtainZoneMarks(hidden: model.hiddenZone, visible: model.visibleZone,
                                          locked: model.locked, text: model.text)
-            }
-            if pointsAtToggle {
-                Circle()
-                    .stroke(Color.accentColor, lineWidth: 3)
-                    .frame(width: model.toggle.height + 14, height: model.toggle.height + 14)
-                    .scaleEffect(pulse ? 1.25 : 0.9)
-                    .opacity(pulse ? 0.25 : 1)
+                    .transition(.opacity)
+            } else {
+                ForkMenuCurtainRipple(tint: .accentColor)
+                    .frame(width: model.toggle.height + 10, height: model.toggle.height + 10)
                     .position(x: model.toggle.midX, y: model.toggle.midY)
+                    .transition(.opacity)
             }
         }
         .frame(width: model.display.width, height: model.display.height, alignment: .topLeading)
         .ignoresSafeArea()
-        .animation(.easeInOut(duration: 0.25), value: model.state)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
+        .animation(.easeInOut(duration: 0.3), value: model.state.step)
+    }
+}
+
+/// Rings that grow from an icon and fade, one after the other: « here ».
+struct ForkMenuCurtainRipple: View {
+    let tint: Color
+    private static let period = 1.6
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForEach(0..<2, id: \.self) { index in
+                    let phase = ((time / Self.period) + Double(index) / 2).truncatingRemainder(dividingBy: 1)
+                    Circle()
+                        .stroke(tint, lineWidth: 2.5)
+                        .scaleEffect(0.8 + phase * 0.9)
+                        .opacity((1 - phase) * 0.9)
+                }
+                Circle()
+                    .stroke(tint.opacity(0.9), lineWidth: 2)
+                    .shadow(color: tint.opacity(0.7), radius: 6)
+            }
         }
     }
 }
 
-/// The dimmed display, open where the tour points.
+/// The dimmed display, open where the tour points. A new set of holes fades in.
 final class ForkMenuCurtainDimView: NSView {
     var holes: [CGRect] = [] {
-        didSet { if holes != oldValue { needsDisplay = true } }
+        didSet {
+            guard holes != oldValue else { return }
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = 0.3
+            layer?.add(fade, forKey: "holes")
+            needsDisplay = true
+        }
     }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+    }
+
+    required init?(coder: NSCoder) { nil }
 
     override var isFlipped: Bool { true }
 
     override func draw(_ dirtyRect: NSRect) {
         let path = NSBezierPath(rect: bounds)
         path.windingRule = .evenOdd
-        for hole in holes { path.append(NSBezierPath(roundedRect: hole, xRadius: 6, yRadius: 6)) }
-        NSColor.black.withAlphaComponent(0.38).setFill()
+        for hole in holes { path.append(NSBezierPath(roundedRect: hole, xRadius: 7, yRadius: 7)) }
+        NSColor.black.withAlphaComponent(0.4).setFill()
         path.fill()
     }
 }
 
-/// The two zones framed on the menu bar and named under it: orange for the
-/// icons that get hidden, green for those that always stay.
+/// The two zones framed on the menu bar and named under it: warm for the
+/// icons that get hidden, fresh for those that always stay. Closed, Curtain
+/// takes no new icon: its zone turns grey, says to open it, and its icon ripples.
 struct ForkMenuCurtainZoneMarks: View {
     let hidden: CGRect?
     let visible: CGRect?
     /// Icons in the hidden zone that stay all the same, each with a padlock.
     var locked: [CGRect] = []
+    var toggle: CGRect?
+    var closed = false
     let text: ForkMenuCurtainStrings
+
+    @State private var shown = false
+    private static let motion = Animation.spring(response: 0.3, dampingFraction: 0.86)
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let hidden, hidden.width > 0 {
-                zone(hidden, color: .orange, label: text.tourZoneHidden, symbol: "eye.slash.fill")
+                zone(hidden, tint: closed ? ForkMenuCurtainTint.closed : ForkMenuCurtainTint.hidden)
+                caption(closed ? text.dragClosed : text.tourZoneHidden,
+                        symbol: closed ? "hand.tap.fill" : "eye.slash.fill",
+                        tint: closed ? ForkMenuCurtainTint.closed : ForkMenuCurtainTint.hidden,
+                        under: hidden, row: 0)
                 if !locked.isEmpty {
-                    Label(text.zoneLocked, systemImage: "lock.fill")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(Color.gray, in: Capsule())
-                        .fixedSize()
-                        .frame(width: max(hidden.width, 1), alignment: .center)
-                        .offset(x: hidden.minX, y: hidden.maxY + 30)
+                    caption(text.zoneLocked, symbol: "lock.fill", tint: Color(white: 0.45), under: hidden, row: 1,
+                            small: true)
                 }
+            }
+            if let visible, visible.width > 0 {
+                zone(visible, tint: ForkMenuCurtainTint.visible)
+                caption(text.tourZoneVisible, symbol: "eye.fill", tint: ForkMenuCurtainTint.visible,
+                        under: visible, row: 0)
             }
             ForEach(Array(locked.enumerated()), id: \.offset) { _, icon in
                 Image(systemName: "lock.fill")
                     .font(.system(size: 7, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 13, height: 13)
-                    .background(Color.gray, in: Circle())
-                    .overlay(Circle().strokeBorder(.white, lineWidth: 1))
+                    .background(Color(white: 0.45), in: Circle())
+                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.3), radius: 2)
                     .position(x: icon.maxX - 3, y: icon.maxY - 4)
             }
-            if let visible, visible.width > 0 {
-                zone(visible, color: .green, label: text.tourZoneVisible, symbol: "eye.fill")
+            if closed, let toggle {
+                ForkMenuCurtainRipple(tint: ForkMenuCurtainTint.hidden)
+                    .frame(width: toggle.height + 10, height: toggle.height + 10)
+                    .position(x: toggle.midX, y: toggle.midY)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown ? 0 : -4)
+        .animation(Self.motion, value: hidden)
+        .animation(Self.motion, value: visible)
+        .animation(Self.motion, value: locked)
+        .animation(.easeInOut(duration: 0.25), value: closed)
+        .onAppear { withAnimation(.easeOut(duration: 0.22)) { shown = true } }
     }
 
-    private func zone(_ rect: CGRect, color: Color, label: String, symbol: String) -> some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(color.opacity(0.18))
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(color, lineWidth: 2))
-                .frame(width: rect.width, height: rect.height)
-                .offset(x: rect.minX, y: rect.minY)
-            Label(label, systemImage: symbol)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(color, in: Capsule())
-                .fixedSize()
-                .frame(width: max(rect.width, 1), alignment: .center)
-                .offset(x: rect.minX, y: rect.maxY + 6)
-        }
+    private func zone(_ rect: CGRect, tint: Color) -> some View {
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.34), tint.opacity(0.12)], startPoint: .top, endPoint: .bottom))
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(tint.opacity(0.95), lineWidth: 1.5))
+            .shadow(color: tint.opacity(0.55), radius: 8)
+            .frame(width: rect.width, height: rect.height)
+            .offset(x: rect.minX, y: rect.minY)
+    }
+
+    private func caption(_ label: String, symbol: String, tint: Color, under rect: CGRect, row: Int,
+                         small: Bool = false) -> some View {
+        Label(label, systemImage: symbol)
+            .font(small ? .caption2.weight(.medium) : .caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, small ? 7 : 9)
+            .padding(.vertical, small ? 2 : 4)
+            .background(Capsule().fill(LinearGradient(colors: [tint, tint.opacity(0.82)],
+                                                      startPoint: .top, endPoint: .bottom)))
+            .shadow(color: tint.opacity(0.45), radius: 5, y: 1)
+            .frame(maxWidth: 300)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: max(rect.width, 300), alignment: .center)
+            .offset(x: rect.midX - max(rect.width, 300) / 2, y: rect.maxY + 7 + CGFloat(row) * 28)
     }
 }
 
@@ -362,31 +450,39 @@ private struct ForkMenuCurtainTourBubble: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(model.title)
-                .font(.headline)
-            if model.state.step == .zones {
-                ForkMenuCurtainTourDemo(text: model.text)
-                    .frame(height: 54)
-            }
-            if let note = model.state.note {
-                Label(note, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(model.body)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(model.title)
+                    .font(.headline)
                 if model.state.step == .zones {
-                    Label(model.text.tourLockedNote, systemImage: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    ForkMenuCurtainTourDemo(text: model.text)
+                        .frame(height: 54)
+                }
+                if let note = model.state.note {
+                    Label(note, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(ForkMenuCurtainTint.hidden)
                         .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(model.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if model.state.step == .zones {
+                        Label(model.text.tourOpenFirst, systemImage: "hand.tap.fill")
+                            .font(.caption)
+                            .foregroundStyle(ForkMenuCurtainTint.hidden)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Label(model.text.tourLockedNote, systemImage: "lock.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
+            .id(model.state.step)
+            .transition(.opacity.combined(with: .offset(y: 3)))
             HStack(spacing: 6) {
                 ForEach(ForkMenuCurtainTourStep.allCases, id: \.self) { step in
-                    Circle()
-                        .fill(step == model.state.step ? Color.accentColor : Color.secondary.opacity(0.35))
-                        .frame(width: 6, height: 6)
+                    Capsule()
+                        .fill(step == model.state.step ? Color.accentColor : Color.secondary.opacity(0.3))
+                        .frame(width: step == model.state.step ? 16 : 6, height: 6)
                 }
                 Spacer(minLength: 12)
                 if model.state.step != .done {
@@ -395,17 +491,34 @@ private struct ForkMenuCurtainTourBubble: View {
                 }
                 Button(model.state.step == .done ? model.text.tourFinish : model.text.tourNext) { model.onNext?() }
                     .keyboardShortcut(waitsForClick ? nil : .defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(ForkMenuCurtainTourButtonStyle())
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: model.state)
         .font(.callout)
         .padding(16)
         .frame(width: 320, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1))
-        .padding(10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1))
+        .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+        .padding(14)
         .onExitCommand { model.onSkip?() }
+    }
+}
+
+/// The bubble's main button, in the accent color even while the app is in
+/// the background (the bubble never takes the focus by itself).
+private struct ForkMenuCurtainTourButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color.accentColor.opacity(configuration.isPressed ? 0.75 : 1)))
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

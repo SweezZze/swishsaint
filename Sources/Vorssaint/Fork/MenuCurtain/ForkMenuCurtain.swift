@@ -247,6 +247,10 @@ final class ForkMenuCurtain: NSObject {
 
     static var canShowTour: Bool { shared.item != nil }
 
+    /// Closed: the icons on its left are hidden, and a new one dragged there
+    /// waits for the next time it is opened.
+    static var isClosed: Bool { shared.item != nil && shared.wantsHidden }
+
     private func startTour() {
         guard item != nil else { return }
         popover?.close()

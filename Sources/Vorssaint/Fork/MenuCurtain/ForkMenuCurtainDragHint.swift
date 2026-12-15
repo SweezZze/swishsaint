@@ -151,7 +151,8 @@ final class ForkMenuCurtainDragHint {
         let text = ForkMenuCurtainStrings.strings(L10n.shared.language)
         let local = { (rect: CGRect) in rect.offsetBy(dx: -place.display.minX, dy: -place.display.minY) }
         let marks = ForkMenuCurtainZoneMarks(hidden: local(zones.hidden), visible: local(zones.visible),
-                                             locked: locked.map(local), text: text)
+                                             locked: locked.map(local), toggle: local(place.toggle),
+                                             closed: ForkMenuCurtain.isClosed, text: text)
         let frame = ForkMenuCurtainTour.cocoa(place.display)
         if let panel, let host {
             host.rootView = marks
@@ -164,13 +165,13 @@ final class ForkMenuCurtainDragHint {
         host.frame = CGRect(origin: .zero, size: frame.size)
         host.autoresizingMask = [.width, .height]
         panel.contentView = host
-        panel.orderFrontRegardless()
+        ForkMenuCurtainTour.fadeIn(panel)
         self.panel = panel
         self.host = host
     }
 
     private func hide() {
-        panel?.orderOut(nil)
+        if let panel { ForkMenuCurtainTour.fadeOut(panel) }
         panel = nil
         host = nil
     }
