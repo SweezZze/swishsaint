@@ -53,6 +53,7 @@ enum ForkDefaultsTests {
             .union(ForkGlanceDefaults.registered.keys)
             .union(ForkTranscribeDefaults.registered.keys)
             .union(ForkMenuCurtainDefaults.registered.keys)
+            .union(ForkPullRequestDefaults.registered.keys)
             .union([ForkDefaultsKey.islandHidesFullscreenMedia])
             .union([ForkDefaultsKey.edgeSlidersEnabled, ForkDefaultsKey.edgeLeftAction,
                     ForkDefaultsKey.edgeRightAction, ForkDefaultsKey.edgeBand, ForkDefaultsKey.edgeSpeed])

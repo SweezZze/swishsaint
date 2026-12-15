@@ -116,6 +116,8 @@ notch-fullscreen-media2  Sources/Vorssaint/Services/Notch/NotchService.swift    
 notch-fullscreen-media3  Sources/Vorssaint/Services/Notch/NotchService.swift     # île : ni pochette ni barres au repos pendant cette vidéo (idleContent est extrait : passe par le crochet)
 notch-fullscreen-media4  Sources/Vorssaint/Services/Notch/NotchService.swift     # île : pas de notice de morceau pendant cette vidéo
 notch-fullscreen-media5  Sources/Vorssaint/UI/Settings/NotchSettings.swift       # île : le réglage sous « Masquer le contenu en plein écran » (carte Affichage)
+notch-agents-pr      Sources/Vorssaint/UI/Notch/NotchView.swift                 # pull requests : leur carte sous la consommation, dans la page Agents IA de l'île
+notch-agents-pr2     Sources/Vorssaint/Services/Notch/NotchService.swift        # pull requests : la page Agents IA grandit de la hauteur de cette carte
 
 # Tests officiels
 tests-settings-search  Tests/SettingsSearchCoverageTests.swift  # le scan « chaque titre des Réglages est trouvable » ne lit que le code officiel : les pages du fork sont indexées par page (ForkSettingsPages), pas réglage par réglage

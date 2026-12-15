@@ -607,7 +607,7 @@ struct NotchView: View {
             // here would replace.
             case .tools: QuickLauncherView(notchSize: pageSize)
             case .scratchpad: NotchScratchpadView(service: service)
-            case .agents: NotchAgentsView(size: pageSize)
+            case .agents: ForkPullRequestPage(size: pageSize) { NotchAgentsView(size: $0) } // FORK(notch-agents-pr)
             case .watch: NotchWatchView(size: pageSize)
             case .meetings: ForkMeetingIslandSection(service: service, size: pageSize) // FORK(notch-meetings5)
             case .macBackup: ForkMacBackupIslandSection(service: service, size: pageSize) // FORK(notch-macbackups5)

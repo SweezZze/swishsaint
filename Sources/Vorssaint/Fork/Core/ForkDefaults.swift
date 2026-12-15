@@ -192,6 +192,7 @@ enum ForkDefaultsKey {
     // File Transcription (`fork.transcribe.*`): in
     // `Fork/Transcribe/Pure/ForkTranscribeDefaults.swift`.
     // Curtain (`fork.menuCurtain.*`): in `Fork/MenuCurtain/Pure/ForkMenuCurtainSupport.swift`.
+    // Pull requests (`fork.pullRequests.*`): in `Fork/PullRequests/Pure/ForkPullRequestSupport.swift`.
 }
 
 enum ForkDefaults {
@@ -266,6 +267,7 @@ enum ForkDefaults {
         .merging(ForkGlanceDefaults.registered) { fork, _ in fork }
         .merging(ForkTranscribeDefaults.registered) { fork, _ in fork }
         .merging(ForkMenuCurtainDefaults.registered) { fork, _ in fork }
+        .merging(ForkPullRequestDefaults.registered) { fork, _ in fork }
 
     /// Where each setting lived in the test builds made before the fork
     /// ("Vorssaint (Developer)"): a backup exported from one of them still
