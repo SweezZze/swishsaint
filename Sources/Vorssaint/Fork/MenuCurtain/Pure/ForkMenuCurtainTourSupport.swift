@@ -77,10 +77,10 @@ enum ForkMenuCurtainTourLayout {
 
     /// The icons left of the toggle that stay whatever their side: macOS's
     /// own (no switch of their own) and this app's (the toggle is one of them).
-    static func locked(items: [ForkMenuCurtainItem], toggle: CGRect, display: CGRect,
-                       own: String?) -> [CGRect] {
+    /// macOS's own icons on the hidden side: they have no switch, so they stay.
+    static func locked(items: [ForkMenuCurtainItem], toggle: CGRect, display: CGRect) -> [CGRect] {
         items.filter { item in
-            (ForkMenuCurtainLayout.systemOwners.contains(item.bundleID) || item.bundleID == own)
+            ForkMenuCurtainLayout.systemOwners.contains(item.bundleID)
                 && inRow(item.frame, toggle: toggle, display: display) && item.frame.midX < toggle.midX
         }.map(\.frame)
     }

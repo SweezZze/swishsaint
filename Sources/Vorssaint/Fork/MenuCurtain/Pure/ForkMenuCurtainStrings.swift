@@ -166,7 +166,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Let’s go",
         tourReplay: "Replay the guided tour",
         zoneLocked: "Padlock: this icon can’t be hidden",
-        tourLockedNote: "macOS’s own icons (Bluetooth, Wi-Fi, sound…) and Swishsaint’s can’t be hidden: Curtain is part of Swishsaint, and macOS only lets you remove its own icons in System Settings › Control Center. They show a padlock.",
+        tourLockedNote: "macOS's own icons (Bluetooth, Wi-Fi, sound…) cannot be hidden here: macOS only lets you remove them in System Settings › Control Center. They carry a padlock.",
         dragClosed: "Curtain is closed: click its icon to open it, then put your icons on its left.",
         tourOpenFirst: "To put away a new icon, Curtain must be open: click its icon first so the hidden icons show, then drag the new one next to them.")
 
@@ -233,7 +233,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Vamos lá",
         tourReplay: "Rever o tour guiado",
         zoneLocked: "Cadeado: este ícone não pode ser ocultado",
-        tourLockedNote: "Os ícones do próprio macOS (Bluetooth, Wi-Fi, som…) e o do Swishsaint não podem ser ocultados: o Cortina faz parte do Swishsaint, e o macOS só deixa remover os próprios ícones em Ajustes do Sistema › Central de Controle. Eles mostram um cadeado.",
+        tourLockedNote: "Os ícones do próprio macOS (Bluetooth, Wi-Fi, som…) não podem ser ocultados aqui: o macOS só permite removê-los em Ajustes do Sistema › Central de Controle. Eles têm um cadeado.",
         dragClosed: "O Cortina está fechado: clique no ícone dele para abri-lo e depois coloque seus ícones à esquerda.",
         tourOpenFirst: "Para guardar um novo ícone, o Cortina precisa estar aberto: clique primeiro no ícone dele para mostrar os ícones ocultos e arraste o novo para perto deles.")
 
@@ -300,7 +300,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Başlayalım",
         tourReplay: "Rehberli turu yeniden izle",
         zoneLocked: "Kilit: bu simge gizlenemez",
-        tourLockedNote: "macOS’un kendi simgeleri (Bluetooth, Wi-Fi, ses…) ve Swishsaint’in simgesi gizlenemez: Perde, Swishsaint’in bir parçasıdır ve macOS kendi simgelerini yalnızca Sistem Ayarları › Denetim Merkezi’nden kaldırmanıza izin verir. Bunlarda bir kilit görünür.",
+        tourLockedNote: "macOS'in kendi simgeleri (Bluetooth, Wi-Fi, ses…) burada gizlenemez: macOS bunları yalnızca Sistem Ayarları › Denetim Merkezi'nden kaldırmanıza izin verir. Üzerlerinde bir kilit bulunur.",
         dragClosed: "Perde kapalı: açmak için simgesine tıklayın, sonra simgelerinizi soluna yerleştirin.",
         tourOpenFirst: "Yeni bir simgeyi saklamak için Perde açık olmalı: gizli simgelerin görünmesi için önce simgesine tıklayın, sonra yenisini yanlarına sürükleyin.")
 
@@ -367,7 +367,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Поехали",
         tourReplay: "Пройти обучение ещё раз",
         zoneLocked: "Замок: этот значок нельзя скрыть",
-        tourLockedNote: "Собственные значки macOS (Bluetooth, Wi-Fi, звук…) и значок Swishsaint скрыть нельзя: Шторка входит в Swishsaint, а свои значки macOS позволяет убрать только в Системных настройках › Пункт управления. На них показан замок.",
+        tourLockedNote: "Собственные значки macOS (Bluetooth, Wi-Fi, звук…) здесь скрыть нельзя: macOS позволяет убрать их только в Системных настройках › Пункт управления. На них стоит замок.",
         dragClosed: "Шторка закрыта: нажмите на её значок, чтобы открыть, затем поместите значки слева от неё.",
         tourOpenFirst: "Чтобы убрать новый значок, Шторка должна быть открыта: сначала нажмите на её значок, чтобы показать скрытые значки, затем перетащите новый к ним.")
 
@@ -434,7 +434,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Vamos",
         tourReplay: "Repetir la visita guiada",
         zoneLocked: "Candado: este icono no se puede ocultar",
-        tourLockedNote: "Los iconos del propio macOS (Bluetooth, Wi-Fi, sonido…) y el de Swishsaint no se pueden ocultar: Cortina forma parte de Swishsaint, y macOS solo deja quitar sus propios iconos en Ajustes del Sistema › Centro de control. Llevan un candado.",
+        tourLockedNote: "Los iconos propios de macOS (Bluetooth, Wi-Fi, sonido…) no se pueden ocultar aquí: macOS solo deja quitarlos en Ajustes del Sistema › Centro de control. Llevan un candado.",
         dragClosed: "Cortina está cerrada: haz clic en su icono para abrirla y luego coloca tus iconos a su izquierda.",
         tourOpenFirst: "Para guardar un icono nuevo, Cortina tiene que estar abierta: haz clic primero en su icono para que se vean los iconos ocultos y arrastra el nuevo junto a ellos.")
 
@@ -501,7 +501,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Poďme na to",
         tourReplay: "Znova prejsť prehliadku",
         zoneLocked: "Zámok: túto ikonu nemožno skryť",
-        tourLockedNote: "Vlastné ikony macOS (Bluetooth, Wi-Fi, zvuk…) a ikonu Swishsaint nemožno skryť: Opona je súčasťou Swishsaint a svoje ikony macOS dovolí odstrániť len v Nastaveniach systému › Ovládacie centrum. Majú zámok.",
+        tourLockedNote: "Vlastné ikony macOS (Bluetooth, Wi-Fi, zvuk…) tu nemožno schovať: macOS ich dovolí odstrániť len v Systémových nastaveniach › Ovládacie centrum. Majú zámok.",
         dragClosed: "Opona je zatvorená: kliknutím na jej ikonu ju otvorte a potom umiestnite ikony naľavo od nej.",
         tourOpenFirst: "Ak chcete schovať novú ikonu, Opona musí byť otvorená: najprv kliknite na jej ikonu, aby sa ukázali skryté ikony, a potom k nim presuňte novú.")
 
@@ -568,7 +568,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Los geht’s",
         tourReplay: "Rundgang erneut ansehen",
         zoneLocked: "Schloss: Dieses Symbol lässt sich nicht ausblenden",
-        tourLockedNote: "Die eigenen Symbole von macOS (Bluetooth, WLAN, Ton…) und das von Swishsaint lassen sich nicht ausblenden: Der Vorhang gehört zu Swishsaint, und macOS lässt seine eigenen Symbole nur in den Systemeinstellungen › Kontrollzentrum entfernen. Sie zeigen ein Schloss.",
+        tourLockedNote: "Die eigenen Symbole von macOS (Bluetooth, WLAN, Ton…) lassen sich hier nicht ausblenden: macOS erlaubt das nur in den Systemeinstellungen › Kontrollzentrum. Sie tragen ein Schloss.",
         dragClosed: "Der Vorhang ist geschlossen: Klicke auf sein Symbol, um ihn zu öffnen, und lege deine Symbole dann links davon ab.",
         tourOpenFirst: "Um ein neues Symbol wegzuräumen, muss der Vorhang offen sein: Klicke zuerst auf sein Symbol, damit die ausgeblendeten Symbole erscheinen, und ziehe das neue dann daneben.")
 
@@ -635,7 +635,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "C’est parti",
         tourReplay: "Revoir la visite guidée",
         zoneLocked: "Cadenas : cette icône ne peut pas être cachée",
-        tourLockedNote: "Les icônes de macOS (Bluetooth, Wi-Fi, son…) et celle de Swishsaint ne peuvent pas être cachées : le Rideau fait partie de Swishsaint, et macOS ne laisse retirer ses propres icônes que dans Réglages Système › Centre de contrôle. Elles portent un cadenas.",
+        tourLockedNote: "Les icônes de macOS (Bluetooth, Wi-Fi, son…) ne peuvent pas être cachées ici : macOS ne laisse les retirer que dans Réglages Système › Centre de contrôle. Elles portent un cadenas.",
         dragClosed: "Le Rideau est fermé : clique sur son icône pour l’ouvrir, puis range tes icônes à sa gauche.",
         tourOpenFirst: "Pour ranger une nouvelle icône, le Rideau doit être ouvert : clique d’abord sur son icône pour voir les icônes cachées, puis glisse la nouvelle à côté d’elles.")
 
@@ -702,7 +702,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Iniziamo",
         tourReplay: "Rivedi la visita guidata",
         zoneLocked: "Lucchetto: questa icona non si può nascondere",
-        tourLockedNote: "Le icone di macOS (Bluetooth, Wi-Fi, suono…) e quella di Swishsaint non si possono nascondere: Tendina fa parte di Swishsaint, e macOS permette di togliere le proprie icone solo in Impostazioni di Sistema › Centro di Controllo. Mostrano un lucchetto.",
+        tourLockedNote: "Le icone di macOS (Bluetooth, Wi-Fi, suono…) non si possono nascondere qui: macOS consente di rimuoverle solo in Impostazioni di Sistema › Centro di Controllo. Hanno un lucchetto.",
         dragClosed: "Tendina è chiusa: fai clic sulla sua icona per aprirla, poi metti le tue icone alla sua sinistra.",
         tourOpenFirst: "Per mettere via una nuova icona, Tendina deve essere aperta: fai prima clic sulla sua icona per vedere le icone nascoste, poi trascina la nuova accanto a loro.")
 
@@ -769,7 +769,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "始めましょう",
         tourReplay: "ガイドツアーをもう一度見る",
         zoneLocked: "鍵：このアイコンは隠せません",
-        tourLockedNote: "macOS自身のアイコン（Bluetooth、Wi-Fi、サウンドなど）とSwishsaintのアイコンは隠せません。カーテンはSwishsaintの一部で、macOSのアイコンは「システム設定」›「コントロールセンター」でしか外せないためです。これらには鍵が表示されます。",
+        tourLockedNote: "macOS 自身のアイコン（Bluetooth、Wi-Fi、サウンドなど）はここでは隠せません。macOS では「システム設定 › コントロールセンター」でしか取り除けません。鍵マークが付いています。",
         dragClosed: "カーテンは閉じています。アイコンをクリックして開いてから、アイコンを左側に置いてください。",
         tourOpenFirst: "新しいアイコンをしまうには、カーテンを開いておく必要があります。まずカーテンのアイコンをクリックして隠れたアイコンを表示し、その隣に新しいアイコンをドラッグします。")
 
@@ -836,7 +836,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "시작하기",
         tourReplay: "가이드 투어 다시 보기",
         zoneLocked: "자물쇠: 이 아이콘은 숨길 수 없습니다",
-        tourLockedNote: "macOS 자체 아이콘(Bluetooth, Wi-Fi, 소리 등)과 Swishsaint 아이콘은 숨길 수 없습니다. 커튼은 Swishsaint의 일부이고, macOS 아이콘은 시스템 설정 › 제어 센터에서만 뺄 수 있기 때문입니다. 이런 아이콘에는 자물쇠가 표시됩니다.",
+        tourLockedNote: "macOS 자체 아이콘(Bluetooth, Wi-Fi, 사운드 등)은 여기서 숨길 수 없습니다. macOS는 시스템 설정 › 제어 센터에서만 제거할 수 있게 합니다. 자물쇠 표시가 붙어 있습니다.",
         dragClosed: "커튼이 닫혀 있습니다. 아이콘을 클릭해 연 다음, 아이콘을 왼쪽에 놓으세요.",
         tourOpenFirst: "새 아이콘을 넣으려면 커튼이 열려 있어야 합니다. 먼저 커튼 아이콘을 클릭해 숨긴 아이콘을 보이게 한 뒤, 새 아이콘을 그 옆으로 드래그하세요.")
 
@@ -903,7 +903,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "Почнімо",
         tourReplay: "Пройти екскурсію ще раз",
         zoneLocked: "Замок: цей значок не можна приховати",
-        tourLockedNote: "Власні значки macOS (Bluetooth, Wi-Fi, звук…) і значок Swishsaint не можна приховати: Шторка є частиною Swishsaint, а свої значки macOS дозволяє прибрати лише в Системних параметрах › Центр керування. На них показано замок.",
+        tourLockedNote: "Власні значки macOS (Bluetooth, Wi-Fi, звук…) тут сховати не можна: macOS дозволяє прибрати їх лише в Системних параметрах › Центр керування. На них є замок.",
         dragClosed: "Шторку закрито: натисніть її значок, щоб відкрити, потім розмістіть значки ліворуч від неї.",
         tourOpenFirst: "Щоб прибрати новий значок, Шторка має бути відкрита: спершу натисніть її значок, щоб показати приховані значки, потім перетягніть новий до них.")
 
@@ -970,7 +970,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "开始吧",
         tourReplay: "重新查看引导",
         zoneLocked: "锁：此图标无法隐藏",
-        tourLockedNote: "macOS 自带的图标（蓝牙、Wi-Fi、声音等）和 Swishsaint 的图标无法隐藏：幕帘是 Swishsaint 的一部分，而 macOS 只允许在“系统设置 › 控制中心”中移除它自己的图标。这些图标会显示一把锁。",
+        tourLockedNote: "macOS 自带的图标（蓝牙、Wi-Fi、声音等）无法在这里隐藏：macOS 只允许在“系统设置 › 控制中心”中移除它们。它们带有锁形标记。",
         dragClosed: "幕帘已收起：点按它的图标将其打开，然后把图标放到它的左侧。",
         tourOpenFirst: "要收起新的图标，幕帘必须处于打开状态：先点按它的图标显示已隐藏的图标，再把新图标拖到它们旁边。")
 
@@ -1037,7 +1037,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "開始吧",
         tourReplay: "重新觀看導覽",
         zoneLocked: "鎖頭：此圖示無法隱藏",
-        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）和 Swishsaint 的圖示無法隱藏：簾幕是 Swishsaint 的一部分，而 macOS 只允許在「系統設定 › 控制中心」移除自己的圖示。這些圖示會顯示鎖頭。",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
         dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左側。",
         tourOpenFirst: "若要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 
@@ -1104,7 +1104,7 @@ extension ForkMenuCurtainStrings {
         tourFinish: "開始吧",
         tourReplay: "重新觀看導覽",
         zoneLocked: "鎖頭：此圖示無法隱藏",
-        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）和 Swishsaint 的圖示無法隱藏：簾幕是 Swishsaint 的一部分，而 macOS 只容許在「系統設定 › 控制中心」移除自己的圖示。這些圖示會顯示鎖頭。",
+        tourLockedNote: "macOS 本身的圖示（藍牙、Wi-Fi、聲音等）無法在這裡隱藏：macOS 只允許在「系統設定 › 控制中心」中移除。它們帶有鎖頭標記。",
         dragClosed: "簾幕已收起：按一下它的圖示來打開，然後把圖示放到它的左邊。",
         tourOpenFirst: "如要收起新的圖示，簾幕必須是打開的：先按一下它的圖示顯示已隱藏的圖示，再把新圖示拖到它們旁邊。")
 }

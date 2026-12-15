@@ -141,8 +141,7 @@ final class ForkMenuCurtainDragHint {
         let items = readToggle.map { ForkMenuCurtainTourLayout.following(self.items, readWith: $0, now: place.toggle) }
             ?? []
         let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
-        let locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display,
-                                                      own: Bundle.main.bundleIdentifier)
+        let locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display)
         show(zones, locked: locked, place: place)
     }
 

@@ -155,8 +155,7 @@ final class ForkMenuCurtainTour {
         let zones = ForkMenuCurtainTourLayout.zones(items: items, toggle: place.toggle, display: place.display)
         model.hiddenZone = Self.local(zones.hidden, in: place.display)
         model.visibleZone = Self.local(zones.visible, in: place.display)
-        model.locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display,
-                                                        own: Bundle.main.bundleIdentifier)
+        model.locked = ForkMenuCurtainTourLayout.locked(items: items, toggle: place.toggle, display: place.display)
             .map { Self.local($0, in: place.display) }
         layout()
     }

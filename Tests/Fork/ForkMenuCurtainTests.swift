@@ -188,9 +188,15 @@ enum ForkMenuCurtainTests {
         let locked = ForkMenuCurtainTourLayout.locked(items: [
             item("com.apple.controlcenter", 1000), item("own.app", 950), item("third.party", 900),
             item("com.apple.controlcenter", 1300), item("own.app", 950, y: 500),
-        ], toggle: toggle, display: display, own: "own.app")
-        suite.expect(locked == [CGRect(x: 1000, y: 4, width: 24, height: 24), CGRect(x: 950, y: 4, width: 24, height: 24)],
-                     "macOS's icons and this app's, left of Curtain's, get a padlock; others and the right side do not")
+        ], toggle: toggle, display: display)
+        suite.expect(locked == [CGRect(x: 1000, y: 4, width: 24, height: 24)],
+                     "only macOS's icons left of Curtain's get a padlock: this app's and others can be hidden")
+        suite.expect(ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 950, y: 4, width: 24, height: 24),
+                                                           toggle: toggle, display: display),
+                     "this app's own icon on the left is hidden by itself")
+        suite.expect(!ForkMenuCurtainLayout.isOwnIconOnLeft(CGRect(x: 1300, y: 4, width: 24, height: 24),
+                                                            toggle: toggle, display: display),
+                     "this app's own icon on the right stays")
 
         let moved = CGRect(x: toggle.minX + 30, y: toggle.minY, width: toggle.width, height: toggle.height)
         let slid = ForkMenuCurtainTourLayout.following([item("a.app", 1000)], readWith: toggle, now: moved)
