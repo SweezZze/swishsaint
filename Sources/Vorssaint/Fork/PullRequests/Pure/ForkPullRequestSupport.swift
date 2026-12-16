@@ -7,12 +7,16 @@ extension ForkDefaultsKey {
     static let pullRequestsEnabled = "fork.pullRequests.enabled"
     /// `ForkPullRequestScope`: the person's own pull requests, or everyone's.
     static let pullRequestsScope = "fork.pullRequests.scope"
+    /// `ForkPullRequestDisplay`: a page of the island's own, or a strip under
+    /// every page.
+    static let pullRequestsDisplay = "fork.pullRequests.display"
 }
 
 enum ForkPullRequestDefaults {
     static let registered: [String: Any] = [
         ForkDefaultsKey.pullRequestsEnabled: false,
         ForkDefaultsKey.pullRequestsScope: ForkPullRequestScope.fallback.rawValue,
+        ForkDefaultsKey.pullRequestsDisplay: ForkPullRequestDisplay.fallback.rawValue,
     ]
 }
 
@@ -23,6 +27,23 @@ enum ForkPullRequestScope: String, CaseIterable {
 
     init(stored: String?) {
         self = stored.flatMap(ForkPullRequestScope.init(rawValue:)) ?? .fallback
+    }
+}
+
+/// Where the island shows them: one or the other, never both.
+enum ForkPullRequestDisplay: String, CaseIterable {
+    case page, footer
+
+    static let fallback = ForkPullRequestDisplay.page
+
+    init(stored: String?) {
+        self = stored.flatMap(ForkPullRequestDisplay.init(rawValue:)) ?? .fallback
+    }
+
+    /// What is shown now; nil while the feature is off.
+    static func current(in defaults: UserDefaults = .standard) -> ForkPullRequestDisplay? {
+        guard defaults.bool(forKey: ForkDefaultsKey.pullRequestsEnabled) else { return nil }
+        return ForkPullRequestDisplay(stored: defaults.string(forKey: ForkDefaultsKey.pullRequestsDisplay))
     }
 }
 
@@ -120,6 +141,18 @@ struct ForkPullRequestItem: Equatable, Identifiable {
         /// Merged without a build of its own: it ships with the next one.
         case merged
         case published(build: String)
+        /// Published, and this Mac already runs that build or a later one.
+        case installed
+    }
+
+    /// The checks of an open pull request.
+    struct Checks: Equatable {
+        let done: Int
+        let total: Int
+        /// Those still to finish, by name.
+        let left: [String]
+        /// When the longest one running started.
+        let runningSince: Date?
     }
 
     let number: Int
@@ -129,6 +162,7 @@ struct ForkPullRequestItem: Equatable, Identifiable {
     let stage: Stage
     /// When it last moved: one left alone for days goes last.
     let changedAt: Date
+    var checks: Checks?
 
     var id: Int { number }
 }
@@ -139,8 +173,8 @@ enum ForkPullRequestRules {
     static let releaseWorkflow = "fork-release.yml"
     static let fallbackTestDuration: TimeInterval = 28 * 60
     static let publishDuration: TimeInterval = 13 * 60
-    /// How far back a merged pull request is followed.
-    static let mergedWindow: TimeInterval = 24 * 3600
+    /// The merged ones kept beside those still open.
+    static let mergedShown = 5
 
     // MARK: Reading GitHub
 
@@ -196,6 +230,12 @@ enum ForkPullRequestRules {
     static func mergedStage(mergedAt: Date, runs: [ForkPullRequestAPI.Run], jobs: [ForkPullRequestAPI.Job],
                             releases: [ForkPullRequestAPI.Release], now: Date) -> ForkPullRequestItem.Stage {
         let runs = covering(mergedAt: mergedAt, runs: runs)
+        // Past the runs GitHub lists: each night publishes what was not yet.
+        if now.timeIntervalSince(mergedAt) > 36 * 3600, let release = releases
+            .filter({ $0.draft != true && $0.prerelease != true && ($0.publishedAt ?? .distantPast) > mergedAt })
+            .min(by: { ($0.publishedAt ?? .distantFuture) < ($1.publishedAt ?? .distantFuture) }) {
+            return .published(build: release.tagName)
+        }
         for run in runs where run.conclusion == "success" {
             let shipped = releases.first {
                 guard $0.draft != true, $0.prerelease != true, let date = $0.publishedAt else { return false }
@@ -215,6 +255,39 @@ enum ForkPullRequestRules {
             return .publishFailed
         }
         return .merged
+    }
+
+    /// `current`: the build running here, nil for a local one, which no
+    /// release ever updates.
+    static func settled(_ stage: ForkPullRequestItem.Stage, current: Int?) -> ForkPullRequestItem.Stage {
+        guard case .published(let build) = stage else { return stage }
+        guard let current, let number = Int(build.drop { !$0.isNumber }) else { return .installed }
+        return number <= current ? .installed : stage
+    }
+
+    static func progress(_ checks: [ForkPullRequestAPI.Check]) -> ForkPullRequestItem.Checks? {
+        let checks = latest(checks)
+        guard !checks.isEmpty else { return nil }
+        let left = checks.filter { !$0.isCompleted }
+        return ForkPullRequestItem.Checks(done: checks.count - left.count, total: checks.count, left: left.map(\.name),
+                                          runningSince: left.filter(\.isRunning).compactMap(\.startedAt).min())
+    }
+
+    /// How full the bar is: by the time gone when the end can be told, by
+    /// the checks done otherwise; nil when nothing is under way.
+    static func fraction(_ item: ForkPullRequestItem, now: Date) -> Double? {
+        func clamped(_ value: Double) -> Double { min(0.97, max(0.03, value)) }
+        switch item.stage {
+        case .testing(let done, let total, let eta):
+            if let eta, let start = item.checks?.runningSince, eta > start {
+                return clamped(now.timeIntervalSince(start) / eta.timeIntervalSince(start))
+            }
+            return clamped(Double(done) / Double(max(1, total)))
+        case .waiting:
+            return item.checks.map { clamped(Double($0.done) / Double(max(1, $0.total))) }
+        case .publishing(let eta): return clamped(1 - eta.timeIntervalSince(now) / publishDuration)
+        default: return nil
+        }
     }
 
     /// The release runs that hold a merge, oldest first.
@@ -261,6 +334,11 @@ enum ForkPullRequestRules {
         return items.sorted { key($0) < key($1) }
     }
 
+    /// The last ones to have moved, for the strip under every page.
+    static func recent(_ items: [ForkPullRequestItem]) -> [ForkPullRequestItem] {
+        Array(items.sorted { ($0.changedAt, $0.number) > ($1.changedAt, $1.number) }.prefix(maximumRows))
+    }
+
     private static func rank(_ stage: ForkPullRequestItem.Stage) -> Int {
         switch stage {
         case .failed, .noMachine, .publishFailed, .conflict: return 0
@@ -269,6 +347,7 @@ enum ForkPullRequestRules {
         case .ready: return 3
         case .published, .merged: return 4
         case .draft, .noChecks: return 5
+        case .installed: return 6
         }
     }
 
@@ -283,18 +362,25 @@ enum ForkPullRequestRules {
     static let rowHeight: Double = 22
     static let cardPadding: Double = 10
     static let maximumRows = 3
-    /// What the usage cards above always keep: one row of them.
-    static let usageMinimum: Double = 96
+    /// Between the page and the strip.
+    static let footerSpacing: Double = 10
+    /// What the page above always keeps.
+    static let pageMinimum: Double = 96
 
     /// An empty or first reading takes one row, for its sentence.
     static func cardHeight(rows: Int) -> Double {
         cardPadding * 2 + headerHeight + rowHeight * Double(max(1, min(maximumRows, rows)))
     }
 
-    /// The rows a page of this height has room for, under the usage cards.
-    static func rows(count: Int, pageHeight: Double, spacing: Double) -> Int {
-        let room = pageHeight - usageMinimum - spacing - cardPadding * 2 - headerHeight
-        return max(1, min(maximumRows, count, Int((room / rowHeight).rounded(.down))))
+    /// The strip's height, spacing included, under a page that can take
+    /// `room` at most with it: fewer rows before a page too short to use.
+    static func footerHeight(count: Int, room: Double) -> Double {
+        footerSpacing + cardHeight(rows: footerRows(count: count, room: room))
+    }
+
+    static func footerRows(count: Int, room: Double) -> Int {
+        let left = room - pageMinimum - footerSpacing - cardPadding * 2 - headerHeight
+        return max(1, min(maximumRows, count, Int((left / rowHeight).rounded(.down))))
     }
 
     static func symbol(_ stage: ForkPullRequestItem.Stage) -> String {
@@ -310,6 +396,7 @@ enum ForkPullRequestRules {
         case .publishing: return "shippingbox"
         case .merged: return "arrow.triangle.merge"
         case .published: return "arrow.down.circle.fill"
+        case .installed: return "checkmark.seal"
         }
     }
 

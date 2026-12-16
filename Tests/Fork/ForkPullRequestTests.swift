@@ -121,6 +121,13 @@ enum ForkPullRequestTests {
         suite.expect(stage([run(3, 710, "completed", "success")],
                            releases: [API.Release(tagName: "build-9", prerelease: true, publishedAt: merge + 700)]) == .merged,
                      "a withdrawn build is not an update")
+        suite.expect(stage([], releases: [release], at: merge + 40 * 3600) == .published(build: "build-9")
+                        && stage([run(3, 9, "completed", "failure")], releases: [release], at: merge + 40 * 3600)
+                        == .published(build: "build-9"), "an old merge is out with the first release after it")
+        suite.expect(Rules.settled(.published(build: "build-9"), current: 8) == .published(build: "build-9")
+                        && Rules.settled(.published(build: "build-9"), current: 9) == .installed
+                        && Rules.settled(.published(build: "build-9"), current: nil) == .installed
+                        && Rules.settled(.merged, current: 9) == .merged, "a build already running here is no update")
         suite.expect(stage([run(3, 9, "completed", "failure")]) == .publishFailed, "a failed release is said")
     }
 
@@ -132,10 +139,17 @@ enum ForkPullRequestTests {
                         && Rules.interval(authenticated: true, items: [item(1, .waiting(since: nil))], failing: false) == 30
                         && Rules.interval(authenticated: true, items: [item(1, .ready)], failing: false) == 120,
                      "anonymous calls stay under GitHub's limit")
-        suite.expect(Rules.rows(count: 5, pageHeight: 264, spacing: 10) == 3
-                        && Rules.rows(count: 5, pageHeight: 180, spacing: 10) == 1
-                        && Rules.rows(count: 0, pageHeight: 264, spacing: 10) == 1,
-                     "the usage cards keep their row whatever the island's height")
+        suite.expect(Rules.footerRows(count: 5, room: 900) == 3 && Rules.footerRows(count: 2, room: 900) == 2
+                        && Rules.footerRows(count: 0, room: 900) == 1 && Rules.footerRows(count: 5, room: 180) == 1,
+                     "the strip gives up rows before the page above is too short")
+        suite.expect((0...5).allSatisfy { count in
+            stride(from: 170.0, through: 900, by: 10).allSatisfy {
+                $0 - Rules.footerHeight(count: count, room: $0) >= Rules.pageMinimum || Rules.footerRows(count: count, room: $0) == 1
+            }
+        }, "whatever the height, more than one row always leaves the page its minimum")
+        suite.expect(Rules.recent([item(1, .ready, age: 500), item(2, .installed, age: 10), item(3, .failed(check: "x"), age: 900),
+                                   item(4, .draft, age: 90)]).map(\.number) == [2, 4, 1], "the strip shows the last three to move")
+        progress(suite)
         suite.expect(Rules.shortTitle("feat(curtain): add a tour") == "add a tour" && Rules.shortTitle("fix: y") == "y"
                         && Rules.shortTitle("Add a tour: part 2") == "Add a tour: part 2" && Rules.shortTitle("feat: ") == "feat: ",
                      "a title loses its type only")
@@ -144,7 +158,28 @@ enum ForkPullRequestTests {
                         && Rules.remaining(now - 1, now: now, locale: fr) == nil, "an estimate gone by is not shown")
     }
 
+    private static func progress(_ suite: TestSuite) {
+        let checks = Rules.progress([check(1, "Seams", "completed", "success"), check(2, "Build", "in_progress", start: -300),
+                                     check(3, "Swift", "queued", start: -600)])
+        suite.expect(checks == .init(done: 1, total: 3, left: ["Build", "Swift"], runningSince: now - 300),
+                     "the checks left are named, the running one timed")
+        var running = item(1, .testing(done: 1, total: 2, eta: now + 900))
+        suite.expect(Rules.fraction(running, now: now) == 0.5, "without a start, the bar counts the checks")
+        running.checks = .init(done: 1, total: 2, left: ["Build"], runningSince: now - 300)
+        suite.expect(Rules.fraction(running, now: now) == 0.25, "the bar follows the time when the end is known")
+        suite.expect(Rules.fraction(running, now: now + 9000) == 0.97 && Rules.fraction(item(1, .ready), now: now) == nil,
+                     "a late check never fills its bar, and nothing under way has none")
+    }
+
     private static func strings(_ suite: TestSuite) {
+        let defaults = UserDefaults(suiteName: "fork-pull-requests-tests")!
+        defaults.removePersistentDomain(forName: "fork-pull-requests-tests")
+        suite.expect(ForkPullRequestDisplay.current(in: defaults) == nil, "off, neither the page nor the strip")
+        defaults.set(true, forKey: ForkDefaultsKey.pullRequestsEnabled)
+        suite.expect(ForkPullRequestDisplay.current(in: defaults) == .page, "a page of its own by default")
+        defaults.set("footer", forKey: ForkDefaultsKey.pullRequestsDisplay)
+        suite.expect(ForkPullRequestDisplay.current(in: defaults) == .footer, "or the strip, never both")
+        defaults.removePersistentDomain(forName: "fork-pull-requests-tests")
         let all = AppLanguage.allCases.map(ForkPullRequestStrings.strings)
         suite.expect(all.allSatisfy { strings in
             Mirror(reflecting: strings).children.allSatisfy {
@@ -153,7 +188,7 @@ enum ForkPullRequestTests {
             }
         }, "every pull request text exists in every language, without an em dash")
         suite.expect(all.allSatisfy { text in
-            [text.offline, text.tests, text.remaining, text.failed].allSatisfy { $0.components(separatedBy: "%@").count == 2 }
+            [text.offline, text.tests, text.remaining, text.failed, text.testsLeft].allSatisfy { $0.components(separatedBy: "%@").count == 2 }
         }, "the texts that take a value take one in every language")
         suite.expect(AppLanguage.allCases.allSatisfy { language in
             let status = ForkPullRequestStrings.strings(language).status(.testing(done: 3, total: 4, eta: now + 900), now: now,

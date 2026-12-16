@@ -333,6 +333,7 @@ struct NotchSettings: View {
                         if module == .meetings { return ForkMeetingIslandSettings.openFeature() } // FORK(notch-meetings7)
                         if module == .macBackup { return ForkMacBackupIslandSettings.openFeature() } // FORK(notch-macbackups7)
                         if module == .glance { return ForkGlanceIslandSettings.openFeature() } // FORK(notch-glance7)
+                        if module == .pullRequests { return ForkSettingsPages.open(.pullRequests) } // FORK(notch-prs7)
                         SettingsRouter.shared.request(FeatureSettingsDestination(.features), targetFeature: moduleFeature(module))
                     }
                     if !wide { preview(width: detailWidth, limit: 280) }
@@ -550,6 +551,7 @@ struct NotchSettings: View {
         case .meetings: ForkMeetingIslandSettings() // FORK(notch-meetings7)
         case .macBackup: ForkMacBackupIslandSettings() // FORK(notch-macbackups7)
         case .glance: ForkGlanceIslandSettings() // FORK(notch-glance7)
+        case .pullRequests: ForkPullRequestIslandSettings() // FORK(notch-prs7)
         case .mixer, .system, .tools:
             EmptyView()
         }
@@ -904,6 +906,7 @@ struct NotchSettings: View {
         case .meetings: return nil // FORK(notch-meetings7)
         case .macBackup: return nil // FORK(notch-macbackups7)
         case .glance: return nil // FORK(notch-glance7)
+        case .pullRequests: return nil // FORK(notch-prs7)
         }
     }
 

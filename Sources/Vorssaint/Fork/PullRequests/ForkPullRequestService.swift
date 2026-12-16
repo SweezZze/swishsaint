@@ -5,8 +5,8 @@ import Combine
 import Foundation
 
 /// Follows the app's pull requests on GitHub: their checks, then the build
-/// that ships them. Only ever reads, and only while the island's AI page is
-/// open. The account is the one `gh` is signed in with on this Mac; its token
+/// that ships them. Only ever reads, and only while the island shows them.
+/// The account is the one `gh` is signed in with on this Mac; its token
 /// stays in memory and goes to api.github.com alone. Without it the same
 /// public pages are read, less often. Main thread.
 final class ForkPullRequestService: ObservableObject {
@@ -26,7 +26,7 @@ final class ForkPullRequestService: ObservableObject {
     /// moved while it was on its way.
     private var generation = 0
     private var lastAttempt: Date?
-    /// The pages showing the card: the island and its copies.
+    /// What shows them now: the page, the strip.
     private var pages = 0
 
     private init() {}
@@ -54,6 +54,13 @@ final class ForkPullRequestService: ObservableObject {
         guard pages == 0 else { return }
         timer?.invalidate()
         timer = nil
+    }
+
+    /// Asked for by hand: at once, but anonymous calls are counted.
+    func refreshNow() {
+        let wait: TimeInterval = client.token == nil ? 60 : 3
+        guard pages > 0, lastAttempt.map({ Date().timeIntervalSince($0) >= wait }) ?? true else { return }
+        refresh()
     }
 
     /// Whose to follow changed: what is shown is no longer the answer.
@@ -122,7 +129,7 @@ final class ForkPullRequestService: ObservableObject {
         isStale = loaded == nil
         if login != client.login { login = client.login }
         if let loaded {
-            let resized = loaded.count != items.count
+            let resized = min(loaded.count, ForkPullRequestRules.maximumRows) != min(items.count, ForkPullRequestRules.maximumRows)
             lastUpdated = Date()
             items = ForkPullRequestRules.sorted(loaded, now: Date())
             if resized { ForkPullRequestCard.refreshIsland() }
@@ -171,7 +178,7 @@ struct ForkPullRequestClient: Sendable {
         let login = login
         let reader = self
         async let openPulls: [ForkPullRequestAPI.Pull] = reader.get("pulls?state=open&per_page=30")
-        async let closedPulls: [ForkPullRequestAPI.Pull] = reader.get("pulls?state=closed&sort=updated&direction=desc&per_page=20")
+        async let closedPulls: [ForkPullRequestAPI.Pull] = reader.get("pulls?state=closed&sort=updated&direction=desc&per_page=40")
         let (open, closed) = try await (openPulls, closedPulls)
         if durations == nil, let passed = closed.first(where: { $0.mergedAt != nil }) {
             // Only the estimates depend on it: without them the usual length stands in.
@@ -187,12 +194,10 @@ struct ForkPullRequestClient: Sendable {
         for pull in followed {
             items.append(try await item(open: pull, checks: checks[pull.number] ?? [], now: now))
         }
-        let merged = closed.filter {
-            guard let date = $0.mergedAt else { return false }
-            return now.timeIntervalSince(date) < ForkPullRequestRules.mergedWindow
-                && ForkPullRequestRules.follows($0, scope: scope, login: login)
-        }
-        if !merged.isEmpty { items += try await self.items(merged: merged, now: now) }
+        let merged = closed.filter { $0.mergedAt != nil && ForkPullRequestRules.follows($0, scope: scope, login: login) }
+            .sorted { ($0.mergedAt ?? .distantPast) > ($1.mergedAt ?? .distantPast) }
+            .prefix(ForkPullRequestRules.mergedShown)
+        if !merged.isEmpty { items += try await self.items(merged: Array(merged), now: now) }
         return items
     }
 
@@ -216,14 +221,17 @@ struct ForkPullRequestClient: Sendable {
                                                    durations: durations ?? [:], now: now)
         return ForkPullRequestItem(number: pull.number, title: pull.title, author: pull.user?.login ?? "",
                                    url: pull.htmlUrl, stage: stage,
-                                   changedAt: ForkPullRequestRules.changedAt(pull: pull, checks: checks))
+                                   changedAt: ForkPullRequestRules.changedAt(pull: pull, checks: checks),
+                                   checks: ForkPullRequestRules.progress(checks))
     }
 
     private func items(merged: [ForkPullRequestAPI.Pull], now: Date) async throws -> [ForkPullRequestItem] {
         async let runsAnswer: ForkPullRequestAPI.Runs = get(
-            "actions/workflows/\(ForkPullRequestRules.releaseWorkflow)/runs?branch=main&per_page=20")
-        async let releasesAnswer: [ForkPullRequestAPI.Release] = get("releases?per_page=10")
+            "actions/workflows/\(ForkPullRequestRules.releaseWorkflow)/runs?branch=main&per_page=30")
+        async let releasesAnswer: [ForkPullRequestAPI.Release] = get("releases?per_page=30")
         let (runs, releases) = try await (runsAnswer, releasesAnswer)
+        let info = Bundle.main.infoDictionary
+        let current = ForkUpdateSupport.repository(info: info) == nil ? nil : ForkUpdateSupport.currentBuild(info: info)
         var jobs: [Int: [ForkPullRequestAPI.Job]] = [:]
         var items: [ForkPullRequestItem] = []
         for pull in merged {
@@ -242,7 +250,9 @@ struct ForkPullRequestClient: Sendable {
                 changedAt = releases.first { $0.tagName == build }?.publishedAt ?? mergedAt
             }
             items.append(ForkPullRequestItem(number: pull.number, title: pull.title, author: pull.user?.login ?? "",
-                                             url: pull.htmlUrl, stage: stage, changedAt: changedAt))
+                                             url: pull.htmlUrl,
+                                             stage: ForkPullRequestRules.settled(stage, current: current),
+                                             changedAt: changedAt))
         }
         return items
     }

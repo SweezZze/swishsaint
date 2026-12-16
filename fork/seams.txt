@@ -117,8 +117,15 @@ notch-fullscreen-media2  Sources/Vorssaint/Services/Notch/NotchService.swift    
 notch-fullscreen-media3  Sources/Vorssaint/Services/Notch/NotchService.swift     # île : ni pochette ni barres au repos pendant cette vidéo (idleContent est extrait : passe par le crochet)
 notch-fullscreen-media4  Sources/Vorssaint/Services/Notch/NotchService.swift     # île : pas de notice de morceau pendant cette vidéo
 notch-fullscreen-media5  Sources/Vorssaint/UI/Settings/NotchSettings.swift       # île : le réglage sous « Masquer le contenu en plein écran » (carte Affichage)
-notch-agents-pr      Sources/Vorssaint/UI/Notch/NotchView.swift                 # pull requests : leur carte sous la consommation, dans la page Agents IA de l'île
-notch-agents-pr2     Sources/Vorssaint/Services/Notch/NotchService.swift        # pull requests : la page Agents IA grandit de la hauteur de cette carte
+notch-prs            Sources/Vorssaint/Services/Notch/NotchSupport.swift             # pull requests : section « Pull requests » de l'île (cas et crochets injectés : titre, résumé, disponibilité) — ne nomme aucun type du fork (TEST_SOURCES)
+notch-prs2           Sources/Vorssaint/Services/Notch/NotchSupport.swift             # pull requests : symbole, raccourci ⌥⌘U et disponibilité de la section — ne nomme aucun type du fork (TEST_SOURCES)
+notch-prs3           Sources/Vorssaint/Services/Notch/NotchSupport.swift             # pull requests : la page prend toute la hauteur choisie, comme les listes (switch exhaustif)
+notch-prs4           Sources/Vorssaint/Core/NotchEditorStrings.swift                 # pull requests : la ligne de la section dans l'onglet Contenu, par le crochet (TEST_SOURCES)
+notch-prs5           Sources/Vorssaint/UI/Notch/NotchView.swift                      # pull requests : la page de la section, et son titre par le crochet (title est extrait par generate_sources.py)
+notch-prs6           Sources/Vorssaint/UI/Settings/NotchContentEditor.swift          # pull requests : l'aperçu de la page et sa couleur dans l'onglet Contenu
+notch-prs7           Sources/Vorssaint/UI/Settings/NotchSettings.swift               # pull requests : options de la section (Contenu), pas d'AppFeature, et lien vers sa page tant qu'elle est coupée
+notch-pr-footer      Sources/Vorssaint/UI/Notch/NotchView.swift                      # pull requests : le bandeau sous la page ouverte, hors de ce qui défile
+notch-pr-footer2     Sources/Vorssaint/Services/Notch/NotchService.swift             # pull requests : l'île ouverte grandit du bandeau (expandedSize), la page garde le reste (contentSize)
 
 # Tests officiels
 tests-settings-search  Tests/SettingsSearchCoverageTests.swift  # le scan « chaque titre des Réglages est trouvable » ne lit que le code officiel : les pages du fork sont indexées par page (ForkSettingsPages), pas réglage par réglage

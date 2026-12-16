@@ -842,14 +842,14 @@ final class NotchService: ObservableObject {
         }
         let musicExtras = NotchLyricsSupport.isEnabled() || NotchQueueSupport.isEnabled()
         let launcher = QuickLauncherService.shared
-        return pageSize(in: expandedGeometry, module: showingAppPanel ? .tools : selected,
+        return ForkPullRequestFooter.grown(self) { pageSize(in: expandedGeometry, module: showingAppPanel ? .tools : selected, // FORK(notch-pr-footer2)
                         detail: selectedMetric != nil, panel: showingAppPanel,
                         detailHeight: selectedMetric == .fan ? fanDetailHeight : nil,
                         musicExtraHeight: musicExtras && musicDetailVisible ? geometry.musicExtrasHeight : 0,
                         fileMediaHeight: !choosingFileDropDestination && AppFeature.mediaTools.isAvailable
                             && NotchFileToolsService.shared.mediaPresented ? NotchFileToolsService.shared.mediaContentHeight : nil,
                         toolCount: launcher.isEditing || launcher.activeUtility != nil ? nil : launcher.visibleItems.count,
-                        capturePreviewHeight: captureContent == nil ? nil : captureContentHeight)
+                        capturePreviewHeight: captureContent == nil ? nil : captureContentHeight) } // FORK(notch-pr-footer2)
     }
 
     /// The open island as Settings previews a section: at rest, with no
@@ -902,7 +902,7 @@ final class NotchService: ObservableObject {
                                      timerMode: NotchTimerService.shared.session.hasSession
                                         ? NotchTimerService.shared.session.mode : NotchTimerSupport.savedMode(),
                                      agentsHeight: module == .agents && !detail && !panel
-                                        ? ForkPullRequestCard.pageHeight(agentsContentHeight(width: geometry.contentWidth)) : nil) // FORK(notch-agents-pr2)
+                                        ? agentsContentHeight(width: geometry.contentWidth) : nil)
     }
 
     /// The AI page is as tall as the cards it shows; nil while the logs are
@@ -956,7 +956,7 @@ final class NotchService: ObservableObject {
         // The fan card opens Fan Control, so its page shares that title.
         return metric == .fan ? FeatureStrings.fanControl(language).title : metric.title(L10n.shared.s)
     }
-    var contentSize: CGSize { expandedGeometry.contentSize(for: expandedSize) }
+    var contentSize: CGSize { expandedGeometry.contentSize(for: ForkPullRequestFooter.page(self, expandedSize)) } // FORK(notch-pr-footer2)
     var usesGlassSurface: Bool {
         // The Command Bar keeps the island black, as its drop is: it changes
         // height with every keystroke, and the glass is drawn a frame behind

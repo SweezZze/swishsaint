@@ -290,6 +290,7 @@ struct NotchView: View {
         return page
             .frame(width: service.contentSize.width, height: service.contentSize.height, alignment: .top)
             .clipShape(NotchPageClip(top: geometry.pageTopInset))
+            .forkPullRequestFooter(service) // FORK(notch-pr-footer)
             // With no title on screen, VoiceOver still names the page.
             .accessibilityElement(children: .contain)
             .accessibilityLabel(pageName)
@@ -607,11 +608,12 @@ struct NotchView: View {
             // here would replace.
             case .tools: QuickLauncherView(notchSize: pageSize)
             case .scratchpad: NotchScratchpadView(service: service)
-            case .agents: ForkPullRequestPage(size: pageSize) { NotchAgentsView(size: $0) } // FORK(notch-agents-pr)
+            case .agents: NotchAgentsView(size: pageSize)
             case .watch: NotchWatchView(size: pageSize)
             case .meetings: ForkMeetingIslandSection(service: service, size: pageSize) // FORK(notch-meetings5)
             case .macBackup: ForkMacBackupIslandSection(service: service, size: pageSize) // FORK(notch-macbackups5)
             case .glance: ForkGlanceIslandSection(service: service, size: pageSize) // FORK(notch-glance5)
+            case .pullRequests: ForkPullRequestSection(service: service, size: pageSize) // FORK(notch-prs5)
             }
         }
     }
@@ -850,6 +852,7 @@ extension NotchModule: PanelOrderItem {
         case .meetings: return Self.meetingsHooks.title(language) // FORK(notch-meetings5)
         case .macBackup: return Self.macBackupHooks.title(language) // FORK(notch-macbackups5)
         case .glance: return Self.glanceHooks.title(language) // FORK(notch-glance5)
+        case .pullRequests: return Self.pullRequestsHooks.title(language) // FORK(notch-prs5)
         }
     }
 }

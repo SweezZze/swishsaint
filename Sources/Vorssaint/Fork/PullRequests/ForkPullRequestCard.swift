@@ -4,28 +4,75 @@
 import AppKit
 import SwiftUI
 
-/// The island's AI page with the pull requests under the usage cards (seam
-/// `notch-agents-pr`). Switched off, it is the official page untouched.
-struct ForkPullRequestPage<Usage: View>: View {
-    let size: CGSize
-    @ViewBuilder let usage: (CGSize) -> Usage
-    @AppStorage(ForkDefaultsKey.pullRequestsEnabled) private var enabled = false
-    @ObservedObject private var service = ForkPullRequestService.shared
+/// The strip under the open island's pages (seams `notch-pr-footer*`): it
+/// stays put while the page above scrolls. The island grows by its height,
+/// up to its limit; past it, the page gives way.
+enum ForkPullRequestFooter {
+    /// Not over the gallery of sections, nor under a capture or a card that
+    /// another feature shows there.
+    static func isShown(in service: NotchService) -> Bool {
+        ForkPullRequestDisplay.current() == .footer && !service.showingSections && !service.modules.isEmpty
+            && !(service.selected == .captures && service.captureContent != nil)
+    }
 
-    var body: some View {
-        if enabled {
-            let rows = ForkPullRequestRules.rows(count: service.items.count, pageHeight: Double(size.height),
-                                                 spacing: Double(NotchAgentSupport.spacing))
-            let height = CGFloat(ForkPullRequestRules.cardHeight(rows: rows))
-            VStack(spacing: NotchAgentSupport.spacing) {
-                usage(CGSize(width: size.width, height: max(0, size.height - height - NotchAgentSupport.spacing)))
+    /// The tallest the island may be: the height chosen by hand, or the display's.
+    private static func limit(_ geometry: NotchGeometry) -> CGFloat {
+        let display = geometry.screen.height - 48 - geometry.quickAccessBottomInset
+        return geometry.layout == .custom ? min(geometry.customHeight, display) : display
+    }
+
+    private static func room(_ service: NotchService) -> Double {
+        let geometry = service.expandedGeometry
+        return Double(limit(geometry) - geometry.headerTopInset - geometry.headerChromeHeight)
+    }
+
+    static func rows(in service: NotchService) -> Int {
+        ForkPullRequestRules.footerRows(count: ForkPullRequestService.shared.items.count, room: room(service))
+    }
+
+    private static func height(_ service: NotchService) -> CGFloat {
+        CGFloat(ForkPullRequestRules.footerHeight(count: ForkPullRequestService.shared.items.count, room: room(service)))
+    }
+
+    /// The open island, strip included.
+    static func grown(_ service: NotchService, _ page: () -> CGSize) -> CGSize {
+        var size = page()
+        guard isShown(in: service) else { return size }
+        size.height = max(size.height, min(size.height + height(service), limit(service.expandedGeometry)))
+        return size
+    }
+
+    /// What the strip leaves of it to the page.
+    static func page(_ service: NotchService, _ island: CGSize) -> CGSize {
+        guard isShown(in: service) else { return island }
+        return CGSize(width: island.width, height: max(0, island.height - height(service)))
+    }
+}
+
+extension View {
+    func forkPullRequestFooter(_ service: NotchService) -> some View {
+        modifier(ForkPullRequestFooterModifier(service: service))
+    }
+}
+
+private struct ForkPullRequestFooterModifier: ViewModifier {
+    @ObservedObject var service: NotchService
+    @AppStorage(ForkDefaultsKey.pullRequestsEnabled) private var enabled = false
+    @AppStorage(ForkDefaultsKey.pullRequestsDisplay) private var display = ForkPullRequestDisplay.fallback.rawValue
+
+    func body(content: Content) -> some View {
+        // The page keeps its place in the tree, strip or not: it holds a
+        // search, a scroll, a camera.
+        VStack(spacing: 0) {
+            content
+            if ForkPullRequestFooter.isShown(in: service) {
+                let rows = ForkPullRequestFooter.rows(in: service)
                 ForkPullRequestCard(rows: rows)
-                    .frame(width: size.width, height: height)
+                    .frame(width: service.contentSize.width, height: CGFloat(ForkPullRequestRules.cardHeight(rows: rows)))
+                    .padding(.top, CGFloat(ForkPullRequestRules.footerSpacing))
+                    .onAppear { ForkPullRequestService.shared.pageDidAppear() }
+                    .onDisappear { ForkPullRequestService.shared.pageDidDisappear() }
             }
-            .onAppear { service.pageDidAppear() }
-            .onDisappear { service.pageDidDisappear() }
-        } else {
-            usage(size)
         }
     }
 }
@@ -58,7 +105,7 @@ struct ForkPullRequestCard: View {
                             .lineLimit(1)
                             .frame(height: CGFloat(ForkPullRequestRules.rowHeight))
                     } else {
-                        ForEach(service.items.prefix(rows)) { row($0, now: context.date) }
+                        ForEach(ForkPullRequestRules.recent(service.items).prefix(rows)) { row($0, now: context.date) }
                     }
                 }
             }
@@ -67,13 +114,12 @@ struct ForkPullRequestCard: View {
         .accessibilityIdentifier("notch.pullRequests")
     }
 
-    /// GitHub out of reach, then those there was no room for.
+    /// GitHub out of reach: of when the lines are.
     private var accessory: String {
         if service.isStale, let date = service.lastUpdated {
             return text.offlineSince(date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)))
         }
-        let hidden = service.items.count - rows
-        return hidden > 0 ? "+\(hidden)" : ""
+        return ""
     }
 
     private var placeholder: String {
@@ -121,28 +167,17 @@ struct ForkPullRequestCard: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private static func tint(_ stage: ForkPullRequestItem.Stage) -> Color {
+    static func tint(_ stage: ForkPullRequestItem.Stage) -> Color {
         switch stage {
         case .failed, .publishFailed: return .red
         case .noMachine, .conflict: return .orange
         case .ready, .published: return .green
         case .testing, .publishing: return .blue
-        case .waiting, .publishQueued, .merged, .draft, .noChecks: return .secondary
+        case .waiting, .publishQueued, .merged, .draft, .noChecks, .installed: return .secondary
         }
     }
 
-    // MARK: The page's height
-
-    /// The AI page as tall as its usage cards and this one (seam
-    /// `notch-agents-pr2`). Nil, while the logs are first read, stays nil:
-    /// the page then fills the island.
-    static func pageHeight(_ usage: CGFloat?) -> CGFloat? {
-        guard let usage, ForkPullRequestService.shared.isEnabled else { return usage }
-        return (usage > 0 ? usage : NotchLayout.emptyHeight) + NotchAgentSupport.spacing
-            + CGFloat(ForkPullRequestRules.cardHeight(rows: ForkPullRequestService.shared.items.count))
-    }
-
-    /// The card came, went or changed height.
+    /// The strip came, went or changed height.
     static func refreshIsland() {
         let island = NotchService.shared
         guard island.presentationWindow != nil else { return }
