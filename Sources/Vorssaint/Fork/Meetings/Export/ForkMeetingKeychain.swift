@@ -40,7 +40,8 @@ struct ForkMeetingKeychain {
         file: PrivateFileStore.containerURL?.appendingPathComponent("MeetingSecrets.json"))
     static let fingerprintAccount = "exporters"
     private static let log = Logger(subsystem: "fork.meetings", category: "secrets")
-    /// One reader or writer of the file at a time, across every copy of the store.
+    /// One reader or writer of the file at a time, across every copy of the
+    /// store in this process (`exclusively` adds the other processes).
     private static let lock = NSLock()
 
     /// A read: the data, nothing saved, or a store that refused or did not
@@ -69,7 +70,7 @@ struct ForkMeetingKeychain {
     @discardableResult
     func save(_ secret: Data, account: String) -> Bool {
         guard !secret.isEmpty, let text = String(data: secret, encoding: .utf8) else { return false }
-        let saved = Self.lock.withLock { () -> Bool in
+        let saved = exclusively { () -> Bool in
             guard var entries = load() else { return false }
             entries[account] = text
             return store(entries)
@@ -81,7 +82,7 @@ struct ForkMeetingKeychain {
     /// Erases the secret; `true` when none is left.
     @discardableResult
     func delete(_ account: String) -> Bool {
-        let erased = Self.lock.withLock { () -> Bool in
+        let erased = exclusively { () -> Bool in
             guard var entries = load() else { return false }
             guard entries.removeValue(forKey: account) != nil else { return true }
             return store(entries)
@@ -90,6 +91,30 @@ struct ForkMeetingKeychain {
     }
 
     // MARK: - The file
+
+    /// A change to the file: one at a time in this process (`lock`) and
+    /// across processes (the app and the Mac backup's agent share a store),
+    /// with an advisory `flock` on `<file>.lock` held around load and store
+    /// only, so that two writers never lose each other's entry. Waits at most
+    /// about two seconds for another process, then goes on without it.
+    private func exclusively<Value>(_ change: () -> Value) -> Value {
+        Self.lock.withLock {
+            guard let file, PrivateFileStore.createDirectory(at: file.deletingLastPathComponent()) else {
+                return change()
+            }
+            let descriptor = open(file.path + ".lock", O_RDWR | O_CREAT | O_CLOEXEC, 0o600)
+            guard descriptor >= 0 else { return change() }
+            defer { close(descriptor) }
+            var locked = false
+            for _ in 0..<40 {
+                if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { locked = true; break }
+                usleep(50_000)
+            }
+            if !locked { Self.log.error("secrets file busy: written without the lock") }
+            defer { if locked { flock(descriptor, LOCK_UN) } }
+            return change()
+        }
+    }
 
     /// Under `lock`. The entries, empty when there is no file yet; `nil` when
     /// it cannot be read (unreadable, not ours to parse): nothing is then

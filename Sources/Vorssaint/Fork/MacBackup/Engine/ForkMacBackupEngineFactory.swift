@@ -3,7 +3,7 @@
 
 import Foundation
 
-/// Where the other packages get their engine, their Keychain and the
+/// Where the other packages get their engine, their secrets and the
 /// engine's installer. `nil` means « not available yet », and every caller
 /// handles it (engine not installed, agent not running).
 ///
@@ -27,7 +27,7 @@ enum ForkMacBackupEngineFactory {
     /// The agent's engine: owns `kopia server` and the repository's own
     /// config. Callbacks on `callbackQueue`. Nil while the engine is not
     /// installed (or not signed by Kopia). The credentials travel with each
-    /// `connect` / `startServer`; `secrets` is the Keychain the agent reads
+    /// `connect` / `startServer`; `secrets` is the store the agent reads
     /// them from.
     static func makeOwner(paths: ForkMacBackupPaths, secrets: ForkMacBackupSecrets,
                           callbackQueue: DispatchQueue) -> ForkMacBackupEngineDriving? {
@@ -36,7 +36,8 @@ enum ForkMacBackupEngineFactory {
                                         binary: { installedBinary(paths) })
     }
 
-    /// The Keychain (`<bundle id>.macbackup`, AfterFirstUnlockThisDeviceOnly).
+    /// The secrets' owner-only file (`MacBackupSecrets.json`), filled once
+    /// from the Keychain of earlier versions (`<bundle id>.macbackup`).
     static func makeSecrets() -> ForkMacBackupSecrets? {
         ForkMacBackupKeychain.forCurrentBundle()
     }

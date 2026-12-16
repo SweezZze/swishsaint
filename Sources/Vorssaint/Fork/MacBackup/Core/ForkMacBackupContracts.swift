@@ -99,7 +99,7 @@ struct ForkMacBackupCredentials: Equatable {
     }
 }
 
-/// The Keychain items of one repository.
+/// The secrets of one repository.
 enum ForkMacBackupSecretKind: String, CaseIterable {
     case repositoryPassword = "repo-password"
     case s3SecretKey = "s3-secret"
@@ -107,22 +107,22 @@ enum ForkMacBackupSecretKind: String, CaseIterable {
     /// `repo-password#<repository key>`.
     func account(repositoryKey: String) -> String { "\(rawValue)#\(repositoryKey)" }
 
-    /// The Keychain service: `<bundle id>.macbackup`.
+    /// The Keychain service of earlier versions: `<bundle id>.macbackup`.
     static func service(bundleID: String) -> String { bundleID + ".macbackup" }
 }
 
 enum ForkMacBackupSecretRead: Equatable {
     case found(String)
     case missing
-    /// The Keychain refused or did not answer in time.
+    /// The store refused or did not answer in time.
     case failed
 }
 
-/// The Keychain, behind a protocol so the wizard and the agent are tested
-/// with a fake. Implemented by the Engine package
-/// (`AfterFirstUnlockThisDeviceOnly`: the night backup runs with the screen
-/// locked). Synchronous and bounded: never call it on the main thread for a
-/// read.
+/// Where the secrets are kept, behind a protocol so the wizard and the agent
+/// are tested with a fake. Implemented by the Engine package (an owner-only
+/// file the night backup reads with the screen locked, filled once from the
+/// Keychain of earlier versions). Synchronous and bounded: never call it on
+/// the main thread for a read.
 protocol ForkMacBackupSecrets: AnyObject {
     /// Whether a secret is saved, without reading it.
     func exists(_ kind: ForkMacBackupSecretKind, repositoryKey: String) -> Bool

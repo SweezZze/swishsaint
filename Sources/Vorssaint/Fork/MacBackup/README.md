@@ -107,8 +107,10 @@ Rétention : `ForkMacBackupRetentionReplay` (portage vérifié de Kopia), par so
 | `repo/<key>/{repository.config,cache,logs,connected}` | moteur | moteur | Kopia, cache propre à chaque dépôt |
 | `engine/kopia-<v>/kopia` | `ForkMacBackupEngineStore` | moteur | binaire épinglé, signé Kopia LLC |
 
-Jamais `~/Library/Application Support/kopia` ni celui de Bran. Secrets : Trousseau (`<bundle>.macbackup`,
-`AfterFirstUnlockThisDeviceOnly`), passés à Kopia par l'environnement, jamais dans les defaults ni la ligne de commande.
+Jamais `~/Library/Application Support/kopia` ni celui de Bran. Secrets : fichier `MacBackupSecrets.json` du conteneur
+(0600, `ForkMacBackupKeychain`), plus le Trousseau : sans équipe Apple, il redemandait le mot de passe de session à
+chaque mise à jour. Un secret encore dans le Trousseau d'une ancienne version (`<bundle>.macbackup`) y est lu une
+dernière fois puis gardé dans le fichier. Passés à Kopia par l'environnement, jamais dans les defaults ni la ligne de commande.
 
 ## 4. Réglages (`Core/ForkMacBackupDefaults.swift`)
 
