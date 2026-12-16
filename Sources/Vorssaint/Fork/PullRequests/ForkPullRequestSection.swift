@@ -49,10 +49,12 @@ struct ForkPullRequestSection: View {
         }
         .frame(width: size.width, height: size.height, alignment: .top)
         .notchBand(leading: { scopeMenu }, trailing: {
-            NotchIconButton(symbol: "arrow.clockwise", title: text.refresh) {
-                if !preview { pulls.refreshNow() }
+            if preview || pulls.login != nil {
+                NotchIconButton(symbol: "arrow.clockwise", title: text.refresh) {
+                    if !preview { pulls.refreshNow() }
+                }
+                .opacity(pulls.isRefreshing ? 0.4 : 1)
             }
-            .opacity(pulls.isRefreshing ? 0.4 : 1)
         })
         .onAppear { if !preview { pulls.pageDidAppear() } }
         .onDisappear { if !preview { pulls.pageDidDisappear() } }

@@ -56,10 +56,10 @@ final class ForkPullRequestService: ObservableObject {
         timer = nil
     }
 
-    /// Asked for by hand: at once, but anonymous calls are counted.
+    /// Asked for by hand, with an account only: one refresh takes about ten
+    /// of the sixty anonymous calls GitHub allows in an hour.
     func refreshNow() {
-        let wait: TimeInterval = client.token == nil ? 60 : 3
-        guard pages > 0, lastAttempt.map({ Date().timeIntervalSince($0) >= wait }) ?? true else { return }
+        guard pages > 0, login != nil, lastAttempt.map({ Date().timeIntervalSince($0) >= 3 }) ?? true else { return }
         refresh()
     }
 
